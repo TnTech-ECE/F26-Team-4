@@ -169,11 +169,11 @@ At the start of operation, the SoC will configure the GNSS Module. For example, 
 
 ## **BOM (Bill of Materials)**
 
-| Component |  |  |
+| Component | NEO-M8T | GNSS L1+L5 Dual-frequency Active Antenna |
 | --- | --- | --- |
-| Manufacturer |  |  |
+| Manufacturer | Waveshare |  |
 |  |  |  |
-| Distributor |  |  |
+| Distributor | Amazon |  |
 | Dist. Part # |  |  |
 | Quantity | x1  | x1  |
 | Price |  |  |
@@ -203,6 +203,8 @@ The purpose of this subsystem is to be able to monitor multiple constellations s
 |Easy Communication |The UART UBX Protocol with its payload properties makes delivering timestamps easy  | Confirmed in Datasheet[7] |
 | Cost |Is within the budget of 300$, Antenna + GNSS = 159$ | Established in Conceptual Design |
 |Title 47 CFR Part 15 Subpart B| Ensures Safety of the user |  Needs to be tested when the system is built |
+
+Since the Subsystem meets all these criteria, it should be capable of accurately receiving and distributing timestamps at decent cost, while maintaining user safety.
 
 
 ## **References**
