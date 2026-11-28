@@ -22,20 +22,33 @@ The team should set specifications for each subsystem. These specifications may 
 
 Every subsystem must incorporate at least one constraint stemming from standards, ethics, or socio-economic factors.  
 
-**List all constraints that NTS follows**  
-RFC 9846 — The Transport Layer Security (TLS) Protocol Version 1.3  
-RFC 8915 — Network Time Security for the Network Time Protocol   
-RFC 9325 — Recommendations for Secure Use of TLS and DTLS   
-RFC 9525 — Service Identity in TLS   
-**List all constraints that NTP follows**  
-RFC 8915 — Network Time Security for NTP  
-RFC 5905 — Network Time Protocol Version 4  
+CC01 - The subsystem shall authenticate all necessary Server-to-Client transmissions.  
 
+CC02 - The subsystem shall use UDP port 123 and TCP port 4460 by default.  
 
+CC03 - Network communication shall be subject to the Device Security Subsystem's firewall configuration.  
+
+CC04 - NTP communication shall operate over any IPv4 compatible interface, without requiring a particular medium.  
+
+CC05 - The Subsystem shall conform to TLS 1.3 protocols defined in RFC 9846.   
+
+CC06 - The Subsystem shall conform to NTPv4 protocols defined in RFC 5905.   
+
+CC07 - The Subsystem shall conform to NTS protocols defined in RFC 8915.  
 
 ## Overview of Proposed Solution
 
-Describe the solution and how it will fulfill the specifications and constraints of this subsystem.
+Describe the solution and how it will fulfill the specifications and constraints of this subsystem.  
+
+CC01 will be satisfied through the use of NTS for NTP transmission. NTS (Network Time Security) is a protocol designed to add security functionality to NTP (Network Time Protocol) operations. NTS uses authentication and encryption throughout its communications to ensure transmissions are accurate and from the expected source.   
+
+CC02 will be satisfied by the NTS specific configuration of the Chrony software, and enforced by the use of a firewall to lock down other ports.   
+
+CC03 will be satisfied by the use of NFTables, a lightweight firewall, to inspect inbound and outbound traffic.  
+
+CCO4 will be satisfied by conforming to IPv4 standards. This will allow NTP server to communicate over many mediums, such as Ethernet, Fiber Optic Cable, and even WiFi. However we will only be using ethernet in this design.   
+
+CCO5, CCO6, and CC07 will be satisfied by the use of Chrony, and its configurations.   
 
 
 ## Interface with Other Subsystems
@@ -229,3 +242,12 @@ The below diagram showcases this process:
 ## References
 
 All sources that have contributed to the detailed design and are not considered common knowledge should be duly cited, incorporating multiple references.
+
+**List all constraints that NTS follows**  
+RFC 9846 — The Transport Layer Security (TLS) Protocol Version 1.3  
+RFC 8915 — Network Time Security for the Network Time Protocol   
+RFC 9325 — Recommendations for Secure Use of TLS and DTLS   
+RFC 9525 — Service Identity in TLS   
+**List all constraints that NTP follows**  
+RFC 8915 — Network Time Security for NTP  
+RFC 5905 — Network Time Protocol Version 4  
