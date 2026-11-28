@@ -36,6 +36,8 @@ CC06 - The Subsystem shall conform to NTPv4 protocols defined in RFC 5905.
 
 CC07 - The Subsystem shall conform to NTS protocols defined in RFC 8915.  
 
+CC08 - The Software employed shall be free and open source.
+
 ## Overview of Proposed Solution
 
 Describe the solution and how it will fulfill the specifications and constraints of this subsystem.  
