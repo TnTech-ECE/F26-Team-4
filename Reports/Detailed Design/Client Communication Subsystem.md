@@ -50,7 +50,7 @@ CC03 will be satisfied by the use of NFTables, a lightweight firewall, to inspec
 
 CCO4 will be satisfied by conforming to IPv4 standards. This will allow NTP server to communicate over many mediums, such as Ethernet, Fiber Optic Cable, and even WiFi. However we will only be using ethernet in this design.   
 
-CCO5, CCO6, and CC07 will be satisfied by the use of Chrony, and its configurations.   
+CCO5, CCO6, CC07, and CCO8 will be satisfied by the use of Chrony, and its configurations.   
 
 
 ## Interface with Other Subsystems
