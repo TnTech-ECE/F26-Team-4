@@ -166,7 +166,8 @@ This would return a table that shows every time the computer at  ip 192.168.0.1 
 	**Step 1:** Create a copy of the database. SQLite has the built-in command “.backup” that safely copies a live database into a new file.  
 	
 ```
-.backup 'ntp_database_backup.db' #create a copy of a db called ntp_database_backup
+sqlite3 ntp_databse.db
+.backup 'ntp_database_backup.db' #create a copy of ntp_database.db called ntp_database_backup
 ```
 **Step 2:** Then from the admin’s computer:  
 ```
