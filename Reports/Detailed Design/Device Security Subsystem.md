@@ -66,7 +66,7 @@ For all systems like this administrators need to be able to see what is happenin
   ```
 	Ssh admin@192.168.0.1 (example IP)
 ```
-Which will open up a terminal on the server and allow the administrator to run commands that operate on the server's system and not the clients. The results of these commands are securely transmitted back to the client over via port 22. A SSH connection happens through 5 main steps:    
+Which will open up a terminal on the server and allow the administrator to run commands that operate on the server's system and not the clients. The results of these commands are securely transmitted back to the client over port 22. A SSH connection happens through 7 main steps:    
 
 
 **1. Connection establishment**  
