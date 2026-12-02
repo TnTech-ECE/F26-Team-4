@@ -95,7 +95,7 @@ The final product should look like this, with the NEO-M8T underneath:
 | Dist. Part # |N/A | 106566 |
 | Quantity | x1  | x1  |
 | Price | 35$ | 3.79 |
-| URL | https://www.canakit.com/raspberry-pi-3-model-b.html?cid=usd&src=raspberrypi | |
+| URL | https://www.canakit.com/raspberry-pi-3-model-b.html?cid=usd&src=raspberrypi | https://thepihut.com/products/perfmate-for-raspberry-pi |
 | Total Cost: |     | 38.79$ |
 
 ### **Analysis**
