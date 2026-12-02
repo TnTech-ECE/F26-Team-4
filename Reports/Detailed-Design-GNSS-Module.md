@@ -119,6 +119,7 @@ The antenna chosen is the Waveshare GNSS L1+L5 Dual-Frequency Active Antenna.
 ## **Antenna Specifications[5]**:
 - **Operating Voltage: 3 V to 18 V**
 - **Gain: 28 +/- 2 dB**
+- **Noise Figure is less than 2**
 - **SMA Cable**
 - **Capable of receiving multiple Satellite Constellations**
 
@@ -129,7 +130,8 @@ Both antenna and GNSS Module have compatible connectors and specifications and t
 
 The GNSS Module is capable of receiving multiple signals from constellations at the same time, has built in detection of spoofing attempts, dedicated stationary modes for increased accuracy, and has configurations specifically to increase timing accuracy[4].
 
-The antenna is also capable of receiving multiple signals at the same time time, and its gain and connectors are compatible with the GNSS Module. 
+The antenna is also capable of receiving multiple signals at the same time time, and its gain and connectors are compatible with the GNSS Module.
+The only problem that could arise is the slight mismatch in noise figure, but it should be tolerable.
 
 Therefore, the Waveshare Antenna and NEO-M8T should be capable of achieving our specifications.
 
