@@ -68,9 +68,12 @@ The message received in the GPIO 10 pin will be 92 bytes long and will contain U
 ### PPS
 The pulse from the PPS from the NEO-M8T is an interrupt that the pin will receive, and then the Clock Synch Subsystem will correlate the timestamp from the UART pins. More detail can be found in the Clock Synch Subsystem. More Detail on PPS can be found in the GNSS Subsystem.
 
-### **Oscillator Interface**
+### **Holdover Subsystem Interface**
+The Holdover subsystem will be connected to the Raspberry Pi via GPIO Pins 6 and 13. These pins will allow the processor to discipline the Holdover and receive the current time the oscillator is disciplined to. The protocol of how the processor disciplines the Holdover will be found in the Clock Synch and Holdover Subsystems.  
 
-### **Power Supply Interface**
+### **Power Supply Subsystem Interface**
+The Power Supply Subsystem will be directly routed to the 5 V pins on the Raspberry Pi 3's GPIO pins. This is so that the final form of the system can be permanent, as micro usb is not suitable for long-term power. However, since we are routing power to those pins, we are bypassing the safeties built into the Raspberry Pi. As such, there will be new hardware introduced to cover these new vulnerabilities such as breakers and voltage regulators to protect against fluctuations, and over voltage events. More detail will be in the Power Supply Subsystem.  
+
 
 ### **Buildable Schematic**
 <img width="563" height="308" alt="image" src="https://github.com/user-attachments/assets/f89dab32-2f8c-493a-9e6f-a8ff57fd3fbf" />
