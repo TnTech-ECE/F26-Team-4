@@ -79,7 +79,10 @@ To realize the above schematic, the system will utilize a Perfboard. The archite
 
 <img width="285" height="167" alt="image" src="https://github.com/user-attachments/assets/480563f1-164a-48bc-8183-eaa194a4c405" />
 
+Once the NEO-M8T is mounted, we will use a 2 by 20 GPIO Header mounted on the NEO-M8T. This is to ensure the mechanical soundness of the design. Once that is mounted, the prototype board will be mounted on the header. The prototype board allows the system to have external modules to have a permanently fixed location.
 
+The final product should look like this, with the NEO-M8T underneath:
+<img width="448" height="313" alt="image" src="https://github.com/user-attachments/assets/62a2886b-7398-44d4-8755-6bb713943c02" />
 
 ### **BOM (Bill of Materials)**
 
