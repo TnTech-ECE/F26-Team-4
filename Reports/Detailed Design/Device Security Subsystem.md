@@ -53,7 +53,7 @@ As this is a software focused subsystem, all materials listed will be software.
 | Software  | Function                                                            | Source                                                      | Cost |
 |-----------|---------------------------------------------------------------------|-------------------------------------------------------------|------|
 | OpenSSH   | Secure remote access and file transfer                              | https://www.openssh.org/                                    | $0   |
-| NFTables  | Traffic filtering and firewall                                      | https://wiki.nftables.org/wiki-nftables/index.php/Main_Page | $0   |
+| NFTables  | Traffic filtering and firewall                                      | https://wiki.nftables.org/wiki-nftables/index.php/Main_Page| $0   |
 | Fail2Ban  | Intrusion Prevention                                                | https://github.com/fail2ban/fail2ban                        | $0   |
 | Python3   | Data collection, database initialization, and dashboard programming | https://www.python.org/downloads/                           | $0   |
 | SQLite    | Information storage                                                 | https://www.sqlite.org/                                     | $0   |
