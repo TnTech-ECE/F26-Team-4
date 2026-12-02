@@ -176,10 +176,10 @@ At the start of operation, the SoC will configure the GNSS Module. For example, 
 | Manufacturer | Waveshare |  |
 |  |  |  |
 | Distributor | Amazon |  |
-| Dist. Part # |  |  |
+| Dist. Part # | NEO-M8T-0 |  |
 | Quantity | x1  | x1  |
-| Price |  |  |
-| URL |  |  |
+| Price | 133.99 |  |
+| URL | https://www.amazon.com/Waveshare-Raspberry-Multi-Constellation-Receiver-Single-Satellite/dp/B08DFL9JCV |  |
 | Total Cost: |     |  |
 
 
