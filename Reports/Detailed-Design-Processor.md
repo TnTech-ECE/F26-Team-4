@@ -26,6 +26,7 @@ The 8 GB SD card is the minimum and most inexpensive option that can run the PiO
 - **Needs a 5.1 V Supply**
 - **Needs a 2.5 A Supply**
 - **Uses a Micro USB Connection**
+- **If Micro USB is unsuitable, use the 5 V input GPIO Pins**
 
 These requirements will be discussed in the Power Supply Subsystem.
 
@@ -73,6 +74,11 @@ The pulse from the PPS from the NEO-M8T is an interrupt that the pin will receiv
 
 ### **Buildable Schematic**
 <img width="563" height="308" alt="image" src="https://github.com/user-attachments/assets/f89dab32-2f8c-493a-9e6f-a8ff57fd3fbf" />
+
+To realize the above schematic, the system will utilize a Perfboard. The architecture will work like this: The base of the system will be the Raspberry Pi 3 Model B, with the NEO-M8T Raspberry Pi Hat sitting on top, like this:
+
+<img width="285" height="167" alt="image" src="https://github.com/user-attachments/assets/480563f1-164a-48bc-8183-eaa194a4c405" />
+
 
 
 ### **BOM (Bill of Materials)**
