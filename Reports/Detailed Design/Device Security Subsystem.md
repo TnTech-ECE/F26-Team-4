@@ -50,16 +50,16 @@ Provide a comprehensive list of all necessary components along with their prices
 
 As this is a software focused subsystem, all materials listed will be software.
 
-NFTables - Dedicated Firewall
-Fail2Ban - Banning dude
+NFTables - Dedicated Firewall  
+Fail2Ban - Banning dude  
 
-SQLite - Database
-Streamlit - Dashboard Library
+SQLite - Database  
+Streamlit - Dashboard Library  
 
 ## Analysis
 
 
-**Monitoring: **  
+**Monitoring:**  
 	For all systems like this administrators need to be able to see what is happening at any given time. However, this needs to be handled in a way that ensures the security of the device and also does not inhibit general functionality.   
 	To achieve this, we will make use of SSH (Secure Shell). It is a network protocol that creates an encrypted connection between a client (Administrator PC) and server (NTP Server). The NTP server will run an SSH server, allowing an authenticated client to connect and run commands on the server remotely. This SSH server will allow connections on TCP port 22 and will run completely independently on the NTP Server and its functionality.   
 	To connect to a server machine, the client can run:  
@@ -100,7 +100,9 @@ PS: The Process of configuring SSH Key Authorization will be included in the fin
 SSH provides the method for connecting to the server, it however is not what collects the data we will need to monitor the NTP server’s operations. 
 To best collect and store the information a few additional systems will be used. A python script will be used to collect the data from the server using terminal commands and store that information in a database through SQLite.  
 
-Below is the schema for the database that will be implemented with SQLite:  
+Below is the schema for the database that will be implemented with SQLite:
+
+<img src="../figures/capstone_database_schema.svg" alt = "DB Diagram" width="800">
 
 
 
