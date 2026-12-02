@@ -3,7 +3,12 @@
 
 ## Function of the Subsystem
 
-This segment should elucidate the role of the subsystem within the entire system, detailing its intended function, aligned with the conceptual design.
+Device security encapsulates the measures needed to protect the server from cybersecurity threats beyond incorrect timing data. It will allow our device to be safe from bad actors on its network. This subsystem acts as the filter for all incoming network traffic from the open internet and also the local networks it is providing NTP data on.   
+
+This subsystem will employ multiple softwares to do this. NFTables will act as the server’s firewall, locking down all unnecessary ports and monitoring incoming traffic for suspicion. Fail2Ban is an intrusion prevention software capable of dynamically banning incoming IP addresses that attempt too many connections in a short time frame. SQLite will be used as the database for logs and measurements, allowing the administrators a lightweight way to monitor the function of the system.   
+
+Incoming NTP data from upstream servers will be verified by the subsystem and then allowed into the Clock Synchronization system for measurement and adjustment. NTP requests coming from the clients will be verified and allowed into the Client Communication subsystem.   
+
 
 
 ## Specifications and Constraints
@@ -12,12 +17,26 @@ This section should provide a list of constraints applicable to the subsystem, a
 
 The team should set specifications for each subsystem. These specifications may require modifications, which must be authorized by the team. It could be necessary to impose additional constraints as further information becomes available.
 
-Every subsystem must incorporate at least one constraint stemming from standards, ethics, or socio-economic factors.
+Every subsystem must incorporate at least one constraint stemming from standards, ethics, or socio-economic factors.  
+
+DS01 - The device shall allow remote encrypted access through SSH  
+DS02 - The device shall allow Admin access through SSH key Authentication.   
+DS03 - The device shall prohibit remote root login  
+DS04 - All device ports except TCP 4460, 22, and UDP 123 shall be locked down.    
+DS05 - The device shall allow authorized users to monitor NTP service actions and synchronization status.   
+DS06 - The device shall store server health data, Chrony logs, and security logs in a database for admin monitoring.   
+DS07 - The device shall conform to SSH protocols defined in RFC 4251  
+
 
 
 ## Overview of Proposed Solution
 
-Describe the solution and how it will fulfill the specifications and constraints of this subsystem.
+There are two major areas of focus for this subsystem being security and monitoring. Both of which will be discussed here.   
+
+For inbound security, a few softwares will be employed to ensure the safety of the server. NFTables will serve as the system firewall, blocking unused ports and restricting outside access unless from specified sources. Fail2Ban is an intrusion prevention software that will monitor NFTables’s logs and dynamically ban IP addresses that act suspiciously. Together these softwares will ensure traffic is coming from the sources we expect and into the server through the ports we expect.   
+
+For monitoring the systems functions we will have a few systems in place. We will develop a database using SQLite to hold information regarding the function of the server. This will include logs from Chrony, to monitor NTP requests from clients, offset, accuracy of time sources, etc.. Logs from NFTables will be included to monitor potential threats and the flow of traffic. And general system information will be included such as CPU, memory, and disk usage. This information will be collected by a Python script, and inserted to the database using SQL. This script will trigger on set intervals to ensure the information in the database is recent and accurate. An admin will be able to view this information by connecting to the server using Secure Shell (SSH). Then using Secure Copy Protocol (SCP) the admin will download a copy of the database and then display it on their PC as a web app using Streamlit. Further description of this process is included in the Analysis section.   
+
 
 
 ## Interface with Other Subsystems
@@ -25,35 +44,66 @@ Describe the solution and how it will fulfill the specifications and constraints
 Provide detailed information about the inputs, outputs, and data transferred to other subsystems. Ensure specificity and thoroughness, clarifying the method of communication and the nature of the data transmitted.
 
 
-## 3D Model of Custom Mechanical Components
-
-Should there be mechanical elements, display diverse views of the necessary 3D models within the document. Ensure the image's readability and appropriate scaling. Offer explanations as required.
-
-
-## Buildable Schematic 
-
-Integrate a buildable electrical schematic directly into the document. If the diagram is unreadable or improperly scaled, the supervisor will deny approval. Divide the diagram into sections if the text and components seem too small.
-
-The schematic should be relevant to the design and provide ample details necessary for constructing the model. It must be comprehensive so that someone, with no prior knowledge of the design, can easily understand it. Each related component's value and measurement should be clearly mentioned.
-
-
-## Printed Circuit Board Layout
-
-Include a manufacturable printed circuit board layout.
-
-
-## Flowchart
-
-For sections including a software component, produce a chart that demonstrates the decision-making process of the microcontroller. It should provide an overview of the device's function without exhaustive detail.
-
-
 ## BOM
 
 Provide a comprehensive list of all necessary components along with their prices and the total cost of the subsystem. This information should be presented in a tabular format, complete with the manufacturer, part number, distributor, distributor part number, quantity, price, and purchasing website URL. If the component is included in your schematic diagram, ensure inclusion of the component name on the BOM (i.e R1, C45, U4).
 
+As this is a software focused subsystem, all materials listed will be software.
+
+NFTables - Dedicated Firewall
+Fail2Ban - Banning dude
+
+SQLite - Database
+Streamlit - Dashboard Library
+
 ## Analysis
 
-Deliver a full and relevant analysis of the design demonstrating that it should meet the constraints and accomplish the intended function. This analysis should be comprehensive and well articulated for persuasiveness.
+
+**Monitoring: **  
+	For all systems like this administrators need to be able to see what is happening at any given time. However, this needs to be handled in a way that ensures the security of the device and also does not inhibit general functionality.   
+	To achieve this, we will make use of SSH (Secure Shell). It is a network protocol that creates an encrypted connection between a client (Administrator PC) and server (NTP Server). The NTP server will run an SSH server, allowing an authenticated client to connect and run commands on the server remotely. This SSH server will allow connections on TCP port 22 and will run completely independently on the NTP Server and its functionality.   
+	To connect to a server machine, the client can run:  
+  ```
+	Ssh admin@192.168.0.1 (example IP)
+```
+Which will open up a terminal on the server and allow the administrator to run commands that operate on the server's system and not the clients. The results of these commands are securely transmitted back to the client over via port 22. A SSH connection happens through 5 main steps:    
+
+
+**1. Connection establishment**  
+The client establishes a TCP connection with the server using the 3-way TCP handshake on port 22.   
+
+**2. Version Negotiation**  
+The server sends a list of supported versions to the client, and the client selects from that list the version it wants to use for the rest of the communications.   
+
+**3. Algorithm Negotiation**  
+There are many algorithms that SSH uses to authenticate communication. Some of their functionalities are: generating session keys, data encryption, digital signature authentication, and data integrity protection. There are multiple algorithms that do each of these things and the client and server agree on which ones to use.   
+
+**4. Key Exchange**  
+Using the algorithms decided on in step 3, the server and client device on keys that will be used to establish a channel for encrypted communication. 
+
+**5. User Authentication**  
+When wanting to connect, the client sends a request to the server. There are two primary methods of authentication and they are password and key authentication. If password auth is selected, the client gives the server its username and password and the server compares it to a list of verified users and allows or denies the connection accordingly. For key authentication the client sends its username, public key, and public key algorithm to gain access.  
+
+**6. Session Request**  
+Once authentication succeeds the client sends a session request to the server, requesting a specific kind of service.  
+
+**7. Session Interaction**  
+With the request accepted the server and client exchange secure information over the established connection.  
+
+Default SSH configuration requires a user password that can be forgotten, lost, and compromised. To further ensure the security of this system we will be implementing SSH Key Authentication. This authenticates both the user and the PC they’re using by requiring both a passphrase, and also the secret key that is stored on the administrator PC. This means that an attacker would require both the admin's password, and the PC used to access it, adding another layer of security. 
+	SSH Key Authentication can be setup on a Debian machine with the following process:  
+
+```
+PS: The Process of configuring SSH Key Authorization will be included in the final form of Detailed Design. It will be implemented over winter break
+```
+
+SSH provides the method for connecting to the server, it however is not what collects the data we will need to monitor the NTP server’s operations. 
+To best collect and store the information a few additional systems will be used. A python script will be used to collect the data from the server using terminal commands and store that information in a database through SQLite.  
+
+Below is the schema for the database that will be implemented with SQLite:  
+
+
+
 
 ## References
 
