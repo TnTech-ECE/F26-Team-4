@@ -86,6 +86,18 @@ The final product should look like this, with the NEO-M8T underneath:
 
 ### **BOM (Bill of Materials)**
 
+
+| Component | Raspberry Pi 3 Model B | Protomate for Raspberry Pi |
+| --- | --- | --- |
+| Manufacturer | Raspberry Pi | PiHut|
+|  |  |  |
+| Distributor | CanaKit | PiHut |
+| Dist. Part # |N/A | 106566 |
+| Quantity | x1  | x1  |
+| Price | 35$ | 3.79 |
+| URL | https://www.canakit.com/raspberry-pi-3-model-b.html?cid=usd&src=raspberrypi | |
+| Total Cost: |     | 38.79$ |
+
 ### **Analysis**
 
 
