@@ -104,6 +104,43 @@ Below is the schema for the database that will be implemented with SQLite:
 
 <img src="../figures/capstone_database_schema.svg" alt = "DB Diagram" width="800">
 
+The information that will be inserted into this database will be collected with various commands, whose output the python script will search through to pull what's needed.  
+
+The commands are as follows:  
+
+_chronyc -n tracking:_   
+	Provides information on individual NTP requests such as source Ip, offset, reference time, delay, and stratum. It will be used by ntp_metrics and ntp_logs tables.   
+
+_sudo chrony serverstats:_  
+	Displays traffic statistics for the chrony daemon. Shows interactions with clients, and various statistics related to its function as an NTP source for clients.  It will be used by ntp_metrics.  
+
+_chronyc -n sources -v:_  
+	Displays information on the various time sources the NTP server has. Their original location, stratum, and priority. Will be used by ntp_sources.   
+
+_chronyc -n sourcestats -v:_  
+	Returns a history of NTP samples per source. Shows drift rate and offset estimation. Will be used by ntp_metrics  
+
+_sudo chronyc -n clients_  
+	Holds a list of clients and information about them. Will be used by ntp_clients.  
+
+_sudo nft list ruleset:_  
+	This command lists rules, and live byte counters for network sources. Will be used by firewall_logs.  
+
+_sudo journalctl -u ssh:_  
+	Lists SSH uses on the machine. Contains a list of who remoted into the server and when.  
+
+_cat /proc/stat:_   
+	Displays CPU usage in the given moment. To get an idea of CPU percentage usage, it needs to be called twice and the difference calculated. Will be used by system_metrics.  
+
+_free -m:_  
+	Displays system memory utilization. Will be used by system_metrics.  
+
+_cat /sys/class/thermal/thermal_zone0/temp:_  
+	Displays CPU temperature. Will be used by system_metrics.  
+
+_df -h /:_  
+Shows the total, used, and available disk space. Will be used by system_metrics.  
+
 
 
 
