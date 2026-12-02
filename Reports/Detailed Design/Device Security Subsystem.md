@@ -102,7 +102,7 @@ To best collect and store the information a few additional systems will be used.
 
 Below is the schema for the database that will be implemented with SQLite:
 
-<img src="../figures/capstone_database_schema.svg" alt = "DB Diagram" width="800">
+<img src="../figures/capstone_database_schema.svg" alt = "DB Diagram" width="600">
 
 The information that will be inserted into this database will be collected with various commands, whose output the python script will search through to pull what's needed.  
 
@@ -185,6 +185,13 @@ streamlit.title("NTP Server Monitoring Dashboard")
 # This is a mockup showing a very barebones example. The actual script and dashboard is under development and will be present after winter break. 
 ```
 
+### Analysis of other Monitoring options:
+
+**Streamlit and SQLite** - Pros: Highly customizable interface and GUI. Allows for Automatic updates. Limited resources required by the server because of how light the software is. Cons: More complicated setup and configuration. Requires knowledge of Python, and SQL. This method also will need to write to disk more frequently, increasing the speed that the disk decays.  
+
+**Prometheus and Grafana** - Pros: Simple and well designed displays and GUIs. Automatically scrapes the server for information for continually updating live displays. Cons: Would cost over 512MB of ram for just the monitoring software, taking resources from the NTP functionality of the system.  
+
+**No GUI software** - just using the given ones Pros: No additional vulnerability, resources used, or softwares added and configured. Cons: No visual representation of data, all information has to be gleaned from logs and text files. No automatic updates, the commands have to be manually run every time the admin wants to see the status of the system.  
 
 
 ## References
