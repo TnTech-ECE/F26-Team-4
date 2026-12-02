@@ -141,6 +141,49 @@ _cat /sys/class/thermal/thermal_zone0/temp:_
 _df -h /:_  
 Shows the total, used, and available disk space. Will be used by system_metrics.  
 
+```
+PS: The script that will be used to implement and add data to the databse in under development and will be present in the final submission of detailed design.
+```
+
+With the database implemented, the admin has access to any information they may need to monitor the function of the server. The tables themselves can be accessed through various SQL queries that will return tables. For example the query:  
+
+```
+Select * from ntp_logs
+where src_ip = '192.168.0.1'
+```
+
+This would return a table that shows every time the computer at  ip 192.168.0.1 communicated with the NTP server.  
+	While this method is completely functional and would showcase all the necessary information to an admin familiar with SQL, a more streamlined method will be implemented using Streamlit.  
+	Streamlit is the open-source data app framework that turns data into interactive apps and dashboards, written in python. It would allow the user to see charts and graphs that represent server function without needing to know SQL or interpret rows of numbers. Streamlit will run on the admin’s computer to limit memory usage on the server. The admin can connect to the server using SSH as described in Client Communication, and retrieve a copy of the entire server database. Streamlit will then turn that information into easy-to-read charts and graphs.  
+	To retrieve the database data from the server without risking security SSH protocol SCP will be utilized. SCP stands for Secure Copy Protocol and is a method to securely transfer files between a server and remote client over an SSH connection. This will allow us to transfer files without needing to open up additional ports and create more potential vulnerabilities. 
+	The process of retrieving database copies from the server is as follows:  
+	**Step 1:** Create a copy of the database. SQLite has the built-in command “.backup” that safely copies a live database into a new file.  
+	
+```
+.backup 'ntp_database_backup.db' #create a copy of a db called ntp_database_backup
+```
+**Step 2:** Then from the admin’s computer:  
+```
+scp username@server_ip:/path/to/database/backup
+```
+This command will use SCP to transmit the database backup to the admin’s PC. This process can be automated using cron and with an admin PC that maintains a connection.   
+**Step 3:** Then using a Streamlit script written in python, that information will be displayed as a web display. 
+```
+import sqlite3            #used to interact directly with SQLite databases
+from pathlib import path  #allows the use of file paths
+import streamlit 
+
+DB_PATH = Path(__file__).parent / "ntp_database_backup.db"
+
+streamlit.set_page_config(
+    page_title="NTP Server Monitor",
+    layout="wide"
+)
+
+streamlit.title("NTP Server Monitoring Dashboard")
+
+# This is a mockup showing a very barebones example. The actual script and dashboard is under development and will be present after winter break. 
+```
 
 
 
