@@ -41,7 +41,18 @@ For monitoring the systems functions we will have a few systems in place. We wil
 
 ## Interface with Other Subsystems
 
-Provide detailed information about the inputs, outputs, and data transferred to other subsystems. Ensure specificity and thoroughness, clarifying the method of communication and the nature of the data transmitted.
+Provide detailed information about the inputs, outputs, and data transferred to other subsystems. Ensure specificity and thoroughness, clarifying the method of communication and the nature of the data transmitted.  
+
+**Inputs:**  
+IPv4 NTP transmission from upstream NTP sources such as NIST. These transmissions inter the system on UDP port 123.  
+Inbound SSH Communication on TCP port 22.  
+Inbound NTS-KE Communication on TCP port 4460.  
+
+**Outputs:**  
+Outbound SSH Communication on TCP port 22.  
+NTPv4 Communication to Clients on UDP port 123.  
+Database file copies using SCP over TCP port 22.  
+
 
 
 ## BOM
