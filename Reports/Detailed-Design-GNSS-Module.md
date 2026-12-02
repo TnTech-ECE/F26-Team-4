@@ -179,7 +179,7 @@ At the start of operation, the SoC will configure the GNSS Module. For example, 
 | Dist. Part # | NEO-M8T-0 | GPS External Antenna (D) |
 | Quantity | x1  | x1  |
 | Price | 133.99$ | 16.99$ |
-| URL | https://www.amazon.com/Waveshare-Raspberry-Multi-Constellation-Receiver-Single-Satellite/dp/B08DFL9JCV |  |
+| URL | https://www.amazon.com/Waveshare-Raspberry-Multi-Constellation-Receiver-Single-Satellite/dp/B08DFL9JCV | https://www.waveshare.com/product/gps-external-antenna-d.htm |
 | Total Cost: |     | 150.98$ |
 
 
