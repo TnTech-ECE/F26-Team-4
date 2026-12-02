@@ -49,12 +49,18 @@ Provide detailed information about the inputs, outputs, and data transferred to 
 Provide a comprehensive list of all necessary components along with their prices and the total cost of the subsystem. This information should be presented in a tabular format, complete with the manufacturer, part number, distributor, distributor part number, quantity, price, and purchasing website URL. If the component is included in your schematic diagram, ensure inclusion of the component name on the BOM (i.e R1, C45, U4).
 
 As this is a software focused subsystem, all materials listed will be software.
+ 
+| Software  | Function                                                            | Source                                                      | Cost |
+|-----------|---------------------------------------------------------------------|-------------------------------------------------------------|------|
+| OpenSSH   | Secure remote access and file transfer                              | https://www.openssh.org/                                    | $0   |
+| NFTables  | Traffic filtering and firewall                                      | https://wiki.nftables.org/wiki-nftables/index.php/Main_Page | $0   |
+| Fail2Ban  | Intrusion Prevention                                                | https://github.com/fail2ban/fail2ban                        | $0   |
+| Python3   | Data collection, database initialization, and dashboard programming | https://www.python.org/downloads/                           | $0   |
+| SQLite    | Information storage                                                 | https://www.sqlite.org/                                     | $0   |
+| Streamlit | Admin monitoring dashbaord                                          | https://streamlit.io/                                       | $0   |
 
-NFTables - Dedicated Firewall  
-Fail2Ban - Banning dude  
+All of the above softwares are free and open source. 
 
-SQLite - Database  
-Streamlit - Dashboard Library  
 
 ## Analysis
 
