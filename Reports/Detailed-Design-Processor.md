@@ -72,7 +72,7 @@ The pulse from the PPS from the NEO-M8T is an interrupt that the pin will receiv
 ### **Power Supply Interface**
 
 ### **Buildable Schematic**
-<img width="863" height="608" alt="image" src="https://github.com/user-attachments/assets/f89dab32-2f8c-493a-9e6f-a8ff57fd3fbf" />
+<img width="563" height="308" alt="image" src="https://github.com/user-attachments/assets/f89dab32-2f8c-493a-9e6f-a8ff57fd3fbf" />
 
 
 ### **BOM (Bill of Materials)**
