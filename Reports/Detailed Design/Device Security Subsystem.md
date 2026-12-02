@@ -59,8 +59,8 @@ Streamlit - Dashboard Library
 ## Analysis
 
 
-**Monitoring:**  
-	For all systems like this administrators need to be able to see what is happening at any given time. However, this needs to be handled in a way that ensures the security of the device and also does not inhibit general functionality.   
+### Monitoring:  
+For all systems like this administrators need to be able to see what is happening at any given time. However, this needs to be handled in a way that ensures the security of the device and also does not inhibit general functionality.   
 	To achieve this, we will make use of SSH (Secure Shell). It is a network protocol that creates an encrypted connection between a client (Administrator PC) and server (NTP Server). The NTP server will run an SSH server, allowing an authenticated client to connect and run commands on the server remotely. This SSH server will allow connections on TCP port 22 and will run completely independently on the NTP Server and its functionality.   
 	To connect to a server machine, the client can run:  
   ```
