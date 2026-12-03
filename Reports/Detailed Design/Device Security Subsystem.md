@@ -31,7 +31,8 @@ Secure monitoring of system operations is imperative for the long term effectivn
 DS06 - The device shall store server health data, Chrony logs, and security logs in a database for admin monitoring.   
 This allows admins to monitor the functionality of the NTP server.  
 
-DS07 - The device shall conform to SSH protocols defined in RFC 4251  
+DS07 - The device shall conform to SSH protocols defined in RFC 4251.  
+Compliance with SSH standards ensures compatibility with existing SSH clients and provides a secure method for system access. 
 
 DS08 - The software employed shall be free and open source.  
 This is to make the construction of this system accessible and allow maximum customization for any user who may choose to undertake this project. 
@@ -158,7 +159,7 @@ _sudo nft list ruleset:_
 	This command lists rules, and live byte counters for network sources. Will be used by firewall_logs.  
 
 _sudo journalctl -u ssh:_  
-	Lists SSH uses on the machine. Contains a list of who remoted into the server and when.  
+	Lists SSH uses on the machine. Contains a list of who remoted into the server and when. Contains NFTables logging as well if configured.  
 
 _cat /proc/stat:_   
 	Displays CPU usage in the given moment. To get an idea of CPU percentage usage, it needs to be called twice and the difference calculated. Will be used by system_metrics.  
