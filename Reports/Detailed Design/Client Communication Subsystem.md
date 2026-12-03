@@ -16,15 +16,15 @@ The client will validate the response, and then calculate its exact offset from 
 
 ## Specifications and Constraints
 
-CC01 - The subsystem shall authenticate all necessary Server-to-Client transmissions.   
+CC01 - The subsystem shall authenticate all necessary Server-to-Client transmissions.     
 This is to satisfy the project requirement of having an NTS authenticated NTP server.   
 
-CC02 - The subsystem shall use UDP port 123 and TCP port 4460 by default.
+CC02 - The subsystem shall use UDP port 123 and TCP port 4460 by default.  
 These are the default ports for NTP and NTS operations. 
 
 CC03 - Network communication shall be subject to the Device Security Subsystem's firewall configuration.  
 
-CC04 - NTP communication shall operate over any IPv4 compatible interface, without requiring a particular medium.  
+CC04 - NTP communication shall operate over any IPv4 compatible interface, without requiring a particular medium.   
 IPv4 is supported by a large portion of network capable devices, and it's use will allow for the most compatibility with clients.
 
 CC05 - The Subsystem shall conform to TLS 1.3 protocols defined in RFC 9846.   
@@ -33,16 +33,16 @@ CC06 - The Subsystem shall conform to NTPv4 protocols defined in RFC 5905.
 
 CC07 - The Subsystem shall conform to NTS protocols defined in RFC 8915.  
 
-CC08 - The Software employed shall be free and open source. 
+CC08 - The Software employed shall be free and open source.  
 This is to make the construction of this system accessible and allow maximum customization for any user who may choose to undergo this project. 
 
 ## Overview of Proposed Solution
 
 CC01 will be satisfied through the use of NTS for NTP transmission. NTS (Network Time Security) is a protocol designed to add security functionality to NTP (Network Time Protocol) operations. NTS uses authentication and encryption throughout its communications to ensure transmissions are accurate and from the expected source.   
 
-CC02 will be satisfied by the NTS specific configuration of the Chrony software, and enforced by the use of a firewall to lock down other ports.   
+CC02 will be satisfied by the NTS specific configuration of the Chrony software[chrony], and enforced by the use of a firewall to lock down other ports.   
 
-CC03 will be satisfied by the use of NFTables, a lightweight firewall, to inspect inbound and outbound traffic.  
+CC03 will be satisfied by the use of NFTables, a lightweight firewall, to inspect inbound and outbound traffic[nftables].  
 
 CCO4 will be satisfied by conforming to IPv4 standards. This will allow NTP server to communicate over many mediums, such as Ethernet, Fiber Optic Cable, and even WiFi. However we will only be using ethernet in this design.   
 
@@ -56,7 +56,7 @@ This subsystem interfaces directly with the Clock Synchronization (CS) subsystem
 
 **NTS and TLS Security**  
 A large portion of this project is its Network Time Security (NTS) capabilities. NTS is the protocol that allows the clients of our server to be sure the NTP signal they are receiving is both accurate, and from the device it should be. The additional security of NTS is broken down into two major parts: the TLS handshake, also called NTS-KE, and NTS for NTP. 
-	The first portion of this process is the Transport Layer Security (TLS) handshake. It’s the protocol that establishes an initial connection between a server and client and sets the ground rules for their interaction in future communications. The version of TLS we implemented is specified as TLS 1.3. The process is as follows: 
+	The first portion of this process is the Transport Layer Security (TLS) handshake. It’s the protocol that establishes an initial connection between a server and client and sets the ground rules for their interaction in future communications. The version of TLS we implemented is specified as TLS 1.3. The process is as follows [RFC 9846]: 
 
 
 ### NTS-KE:
@@ -180,7 +180,7 @@ $T_3$ = The time the server sends its response
 $T_4$ = the time the client receives the response from the server  
 
 
-It creates an NTP response containing:  
+It creates an NTP response containing[https://www.ntp.org/reflib/brief/flow/flow.pdf]:  
 
 
 | Bits | Field Name | Description (in an S2C Packet) |
@@ -199,7 +199,6 @@ It creates an NTP response containing:
 | 256–319 | **Receive Timestamp** $(T_2)$ | 64-bit timestamp of when the client's request arrived at the server. |
 | 320–383 | **Transmit Timestamp** $(T_3)$ | 64-bit timestamp of when this S2C reply departed the server. |
 
-The table was sourced from [https://www.ntp.org/reflib/brief/flow/flow.pdf]
 
 $T_3$ is a challenge due to the fact that a lot of cryptographic processing happens after it is captured. To best counter this, $T_3$ needs to be captured as one of the last things added to the packet to have the least possible amount of steps after it, before transmission. [RFC 5905]
 
@@ -207,7 +206,7 @@ $T_3$ is a challenge due to the fact that a lot of cryptographic processing happ
 
 **Step 7**: The server authenticates and transmits its response. It follows the same AEAD algorithm agreed upon previously, and formats the packet in the same structure as step 2. However, instead of the C2S key, it uses the Server-to-Client (S2C) key instead. Once the packet has been authenticated it transmits it over UDP port 123. [RFC 8915]
 
-**Step 8**: The client receives the response and immediately calculates T4. It then follows the same verification process as step 4, this time retrieving and storing the returned cookies for future use. Once the packet has been accepted, it uses the 4 timestamps to calculate the clock offset and trip delay. 
+**Step 8**: The client receives the response and immediately calculates $T_4$. It then follows the same verification process as step 4, this time retrieving and storing the returned cookies for future use. Once the packet has been accepted, it uses the 4 timestamps to calculate the clock offset and trip delay. 
 
 It will then calculate the offset ($\theta$) and the round trip delay ($\delta$) with the following formulas
 
@@ -243,8 +242,4 @@ All sources that have contributed to the detailed design and are not considered 
 **List all constraints that NTS follows**  
 RFC 9846 — The Transport Layer Security (TLS) Protocol Version 1.3  
 RFC 8915 — Network Time Security for the Network Time Protocol   
-RFC 9325 — Recommendations for Secure Use of TLS and DTLS   
-RFC 9525 — Service Identity in TLS   
-**List all constraints that NTP follows**  
-RFC 8915 — Network Time Security for NTP  
 RFC 5905 — Network Time Protocol Version 4  
