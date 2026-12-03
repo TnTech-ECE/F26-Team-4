@@ -56,6 +56,19 @@ CC05, CC06, CC07, and CC08 will be satisfied by the use of Chrony, and its confi
 
 This subsystem interfaces directly with the Clock Synchronization (CS) subsystem. CS determines the system time using the GPS and various time sources that is then transmitted to clients through this Client Communication (CC) subsystem. Additionally CC interfaces with the Device Security subsystem through its firewall. Device Security employs NFTables, a secure firewall, to lock down unnecessary ports. CC uses ports 4460 and 123 both inbound and outbound, and as such, NFTables will not restrict traffic on these ports.  
 
+**Inputs**:  
+| Input                    | Source                          | Purpose                                                |
+|--------------------------|---------------------------------|--------------------------------------------------------|
+| Synchronized System Time | Clock Synchronization Subsystem | To be transmitted to clients using NTPv4 transmissions |
+
+
+**Outputs**:  
+| Output               | Destination               | Purpose                                                                       |
+|----------------------|---------------------------|-------------------------------------------------------------------------------|
+| NTP logs and metrics | Device Security Subsystem | Monitoring                                                                    |
+| NTPv4 Transmissions  | Device Security Subsystem | Transmissions to be sent to clients, but first must pass through the firewall |
+
+
 ## BOM
 
 | Software  | Function                                                            | Source                                                      | Cost |
