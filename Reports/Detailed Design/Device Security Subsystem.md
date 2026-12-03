@@ -33,6 +33,9 @@ This allows admins to monitor the functionality of the NTP server.
 
 DS07 - The device shall conform to SSH protocols defined in RFC 4251  
 
+DS08 - The software employed shall be free and open source.  
+This is to make the construction of this system accessible and allow maximum customization for any user who may choose to undertake this project. 
+
 
 ## Overview of Proposed Solution
 
