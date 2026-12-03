@@ -13,14 +13,14 @@ The function of this subsystem is to configure other subsystems such as the GNSS
 
 ## **Overview of Proposed Solution**
 
-To meet the proposed criteria: running PiOS Lite, standard pin layout, have the requisite peripherals, be relatively inexpensive, the solution chosen is the Raspberry 3 Model B, paired with an 8 GB SD card[1].
+To meet the proposed criteria: running PiOS Lite, standard pin layout, have the requisite peripherals, be relatively inexpensive, the solution chosen is the Raspberry 3 Model B, paired with an 32 GB SD card[1].
 
 <img width="300" height="300" alt="raspberry-pi-github" src="https://github.com/user-attachments/assets/e46ac416-a83d-44e8-90f1-98510df198a9" />
 <img width="300" height="300" alt="sd-card-github" src="https://github.com/user-attachments/assets/2c6cd559-70a9-4681-9f6f-25f909f49a3f" />
 
 We chose the Raspberry Pi 3 Model B due to several factors. Firstly, it has the capabilities to receive UART through two dedicated pins, GPIO 14, and GPIO 15. Secondly, it natively supports PiOS Lite, which is meant to run in the Raspberry Pi ecosystem. PiOS Lite lets the system run our main Network Time Server software, Chrony. Lastly, it has pins that allow reception of Pulse Per Second (PPS), which is important for accurate timing[2].
 
-The 8 GB SD card is the minimum and most inexpensive option that can run the PiOS Lite.
+The 32 GB SD card is more than enough to run the chosen OS, while providing extra storage if it is needed.
 
 ### Raspberry Pi 3 Model B Specifications
 
@@ -120,16 +120,16 @@ The final product should look like this, with the NEO-M8T underneath:
 ### **BOM (Bill of Materials)**
 
 
-| Component | Raspberry Pi 3 Model B | Protomate for Raspberry Pi |
-| --- | --- | --- |
-| Manufacturer | Raspberry Pi | PiHut|
-|  |  |  |
-| Distributor | CanaKit | PiHut |
-| Dist. Part # |N/A | 106566 |
-| Quantity | x1  | x1  |
-| Price | 35$ | 3.79 |
-| URL | https://www.canakit.com/raspberry-pi-3-model-b.html?cid=usd&src=raspberrypi | https://thepihut.com/products/perfmate-for-raspberry-pi |
-| Total Cost: |     | 38.79$ |
+| Component | Raspberry Pi 3 Model B | Protomate for Raspberry Pi |32 GB SD Card|
+| --- | --- | --- |---|
+| Manufacturer | Raspberry Pi | PiHut| Raspberry Pi|
+|  |  |  | |
+| Distributor | CanaKit | PiHut |Canakit|
+| Dist. Part # |N/A | 106566 |SD-032GB-PI|
+| Quantity | x1  | x1  | x1|
+| Price | 35$ | 3.79$ |24.95$|
+| URL | https://www.canakit.com/raspberry-pi-3-model-b.html?cid=usd&src=raspberrypi | https://thepihut.com/products/perfmate-for-raspberry-pi |https://www.canakit.com/Common/System/Cart.aspx|
+| Total Cost: |     | 63.74$ ||
 
 ### **Analysis**
 
