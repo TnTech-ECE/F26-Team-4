@@ -78,7 +78,7 @@ As this is a software focused subsystem, all materials listed will be software.
 | NFTables  | Traffic filtering and firewall                                      | https://wiki.nftables.org/wiki-nftables/index.php/Main_Page| $0   |
 | Fail2Ban  | Intrusion Prevention                                                | https://github.com/fail2ban/fail2ban                        | $0   |
 | Python3   | Data collection, database initialization, and dashboard programming | https://www.python.org/downloads/                           | $0   |
-| SQLite    | Information storage                                                 | https://www.sqlite.org/                                     | $0   |
+| SQLite    | Information storage database                                        | https://www.sqlite.org/                                     | $0   |
 | Streamlit | Admin monitoring dashbaord                                          | https://streamlit.io/                                       | $0   |
 
 All of the above softwares are free and open source. 
