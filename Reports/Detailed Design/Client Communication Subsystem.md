@@ -5,13 +5,13 @@
 
 The client communication subsystem is responsible for the security and delivery of the Network Time Protocol (NTP) data to the different devices on the network. It interfaces directly with the Clock Synchronization system to relay the system time dictated by that system to its clients. Chrony is the software driving all NTP communication and synchronization. It allows the communications to be secured by Network Time Security (NTS) protocol. 
 
-Upon startup the subsystem will receive the system time, as dictated by the Clock Synchronization subsystem. Before any NTP data will be transferred all clients must be authorized. To do this NTS uses the TLS handshake. This handshake takes place by the client initially reaching out to the server to ask for permission to communicate. Once accepted the client and server will negotiate credentials to be used during future communications. Once established, the server will give the client cookies that act as proof of identity, the handshake concludes, and does not need to be repeated as long as the devices stay online. 
+Upon startup the subsystem will receive the system time, as dictated by the Clock Synchronization subsystem. Before any NTP data will be transferred all clients must be authorized. To do this NTS uses the TLS handshake. This handshake takes place by the client initially reaching out to the server to ask for permission to communicate. Once accepted the client and server will negotiate credentials to be used during future communications. Once established, the server will give the client cookies that allow the server to recover cryptographic materials, the handshake concludes, and does not need to be repeated as long as the client possesses usable cookies. 
 
 Now that the client is an authorized NTP recipient, it can request data from the server. The client constructs a request containing four main sections. A unique identifier, one of the NTS cookies, the number of cookies it would like in return, and an authenticator. This completed packet is then sent to the server. 
 
 The server will validate the request using the cookie and construct an NTP response. It will capture its system time at the moment it receives the request. It will construct its response including the 3 timestamps it possesses, its estimated offset, and its return cookies before sending it back to the client. 
 
-The client will validate the response and then calculate its exact offset from the server clock using the four timestamps it possesses. It will then correct its system clock by slewing to the desired time. 
+The client will validate the response and then calculate its estimatded offset from the server clock using the four timestamps it possesses. It will then correct its system clock by slewing to the desired time. 
 
 
 ## Specifications and Constraints
@@ -68,11 +68,11 @@ The only software this subsystem requires in Chrony.
 
 **NTS and TLS Security**  
 A large portion of this project is its Network Time Security (NTS) capabilities. NTS is the protocol that allows the clients of our server to be sure the NTP signal they are receiving is both accurate, and from the device it should be. The additional security of NTS is broken down into two major parts: the TLS handshake, also called NTS-KE, and NTS for NTP [8915]. 
-	The first portion of this process is the Transport Layer Security (TLS) handshake. It’s the protocol that establishes an initial connection between a server and client and sets the ground rules for their interaction in future communications. The version of TLS we implemented is specified as TLS 1.3. The process is as follows [RFC 9846]: 
+	The first portion of this process is the Transport Layer Security (TLS) handshake. It’s the protocol that establishes an initial connection between a server and client and sets the ground rules for their interaction in future communications. The version of TLS selected for this implementation is TLS 1.3. The process is as follows [RFC 9846]: 
 
 
 ### NTS-KE:
-**Step 1**: The client connects to the server via, commonly via TCP, and initiates first contact. TCP is a transfer protocol that prioritizes accuracy of transmitted data over speed, and is the counterpart to UDP. The TCP three way handshake occurs with the client sending a SYN, the server responding with a SYN-ACK to acknowledge the signal, and the server finally responding with an ACK to acknowledge its acknowledgement. At this point the server and client have established a connection but the connection is not yet secured by TLS. [RFC 9846]  
+**Step 1**: The client connects to the server via, commonly via TCP, and initiates first contact. TCP is a transfer protocol that prioritizes accuracy of transmitted data over speed, and is the counterpart to UDP. The TCP three way handshake occurs with the client sending a SYN, the server responding with a SYN-ACK to acknowledge the signal, and the client finally responding with an ACK to acknowledge its acknowledgement. At this point the server and client have established a connection but the connection is not yet secured by TLS. [RFC 9846]  
 
 **Step 2**: The client will begin TLS by sending the server a ClientHello message. This message contains multiple fields that communicate information to the server. The breakdown is as follows:  
 
@@ -108,7 +108,7 @@ The client also generates a secret key, and a public key. The public key is incl
 
 After all of this information is sent the server knows what the client supports and knows its public key.  [RFC 9846]  
 
-**Step 3**: ServerHello is the response the server sends after receiving the ClientHello. It is structurally the same as the ClientHello, including the same primary fields. It ,however, only responds with the extensions needed to secure a connection. The ClientHello sends the server its preferred settings and parameters as a list of options and the server selects among those options. Like the client the server also develops both a secret and a public key. The public key is among the extensions returned to the client. At the end of this step the client and server have shared their secret material and agreed on cryptographic parameters.  [RFC 9846]
+**Step 3**: ServerHello is the response the server sends after receiving the ClientHello. It is structurally the same as the ClientHello, including the same primary fields. It ,however, only responds with the extensions needed to secure a connection. The ClientHello sends the server its preferred settings and parameters as a list of options and the server selects among those options. Like the client the server also develops both a secret and a public key. The public key is among the extensions returned to the client. At the end of this step the client and server have exchnaged public keys and derived a shared secret.  [RFC 9846]
 
 **Step 4**: To generate the keys needed to authenticate, TLS uses the HMAC-based Extract-and-Expand Key Derivation Function (HKDF). The function is defined below: 
 
@@ -131,7 +131,7 @@ With the keys acquired, the server and client encrypt the remaining steps in the
 
 **Step 5**: This step is where the server sends its Certificate message. This is done to provide the client with the server’s identity credentials. The client then performs several checks before accepting the server’s identity. The client verifies the server’s, hostname, key usage, and cryptographic validity among others.  [RFC 9846]
 
-**Step 6**: The server sends a CertificateVerify message to prove that it controls the private key associated with the present certificate. It does this by sending a signature algorithm, which the server and client agree on via the ClientHello and ServerHello. If the verification from steps 5 and 6 complete, the client has evidence the server possesses the private key and signed the current handshake. [RFC 9846]
+**Step 6**: The server sends a CertificateVerify message to prove that it controls the private key associated with the present certificate. It does this by generating a digital signature using the private key and algorithms, which the server and client agree on via the ClientHello and ServerHello. If the verification from steps 5 and 6 complete, the client has evidence the server possesses the private key and signed the current handshake. [RFC 9846]
 
 **Step 7**: The server sends a Finished message to the client telling it it possesses the needed secrets and is ready for secure communication.  [RFC 9846]
 
@@ -149,7 +149,7 @@ The process is displayed in the diagram below:
 ### NTS for NTP:
 
 
-**Step 1**: The client creates a standard NTPv4 packet with the NTS extension fields determined in the NTS-KE section appended onto it. The structure of the packet is defined below 
+**Step 1**: The client creates a standard NTPv4 packet with the NTS extension fields determined in the NTS-KE section appended onto it. The structure of the packet is defined below.  
 
 | ~~ NTPv4 Packet Structure ~~      |
 |------------------------------|
@@ -216,7 +216,7 @@ $T_3$ is a challenge due to the fact that a lot of cryptographic processing happ
 
 **Step 7**: The server authenticates and transmits its response. It follows the same AEAD algorithm agreed upon previously, and formats the packet in the same structure as step 2. However, instead of the C2S key, it uses the Server-to-Client (S2C) key instead. Once the packet has been authenticated it transmits it over UDP port 123. [RFC 8915]
 
-**Step 8**: The client receives the response and immediately calculates $T_4$. It then follows the same verification process as step 4, this time retrieving and storing the returned cookies for future use. Once the packet has been accepted, it uses the 4 timestamps to calculate the clock offset and trip delay. 
+**Step 8**: The client receives the response and immediately captures $T_4$. It then follows the same verification process as step 4, this time retrieving and storing the returned cookies for future use. Once the packet has been accepted, it uses the 4 timestamps to calculate the clock offset and trip delay. 
 
 It will then calculate the offset ($\theta$) and the round trip delay ($\delta$) with the following formulas
 
@@ -247,7 +247,7 @@ The below diagram showcases this process:
 
 ### Notes For the Grader: 
 
-Specific steps for configuring Chrony to operate in the ways specified previously are not yet included in this document. Setup and config steps are coming, and will be implemented by the start of Captsone 2. Due to the nature of this subsystem in leu of an operational flowchart that showcases decision making, I went with two sequence charts that show the processes at play. I considered this fitting because the vast majority of this subsystem is the following of sequences, however if you'd rather me include somehting other than them, let me know and I will. 
+Specific steps for configuring Chrony to operate in the ways specified previously are not yet included in this document. Setup and config steps are coming, and will be implemented by the start of Captsone II. Due to the nature of this subsystem, in lieu of an operational flowchart that showcases decision making, I went with two sequence diagrams that show the processes involved. I considered this fitting because the vast majority of this subsystem is the following of sequences, however if you'd perfer that I include somehting other than them, let me know and I will. 
 
 Mechanical models, electrical schematics, and PCB layouts are not applicable to this subsystem.
 
