@@ -44,9 +44,9 @@ This is to make the construction of this system accessible and allow maximum cus
 
 CC01 will be satisfied through the use of NTS for NTP transmission. NTS (Network Time Security) is a protocol designed to add security functionality to NTP (Network Time Protocol) operations. NTS uses authentication and encryption throughout its communications to ensure transmissions are accurate and from the expected source.   
 
-CC02 will be satisfied by the NTS-specific configuration of the Chrony software[chrony], and enforced by the use of a firewall to restrict traffic on other ports.   
+CC02 will be satisfied by the NTS-specific configuration of the Chrony software[1], and enforced by the use of a firewall to restrict traffic on other ports.   
 
-CC03 will be satisfied by the use of NFTables, a lightweight firewall, to inspect inbound and outbound traffic[nftables].  
+CC03 will be satisfied by the use of NFTables, a lightweight firewall, to inspect inbound and outbound traffic[2].  
 
 CCO4 will be satisfied by conforming to IPv4 standards. This will allow NTP server to communicate over various communication media, such as Ethernet, Fiber Optic Cable, and even WiFi. However, we will only be using ethernet in this design.   
 
@@ -67,12 +67,12 @@ The only software this subsystem requires in Chrony.
 ## Analysis
 
 **NTS and TLS Security**  
-A large portion of this project is its Network Time Security (NTS) capabilities. NTS is the protocol that allows the clients of our server to be sure the NTP signal they are receiving is both accurate, and from the device it should be. The additional security of NTS is broken down into two major parts: the TLS handshake, also called NTS-KE, and NTS for NTP [8915]. 
-	The first portion of this process is the Transport Layer Security (TLS) handshake. It’s the protocol that establishes an initial connection between a server and client and sets the ground rules for their interaction in future communications. The version of TLS selected for this implementation is TLS 1.3. The process is as follows [RFC 9846]: 
+A large portion of this project is its Network Time Security (NTS) capabilities. NTS is the protocol that allows the clients of our server to be sure the NTP signal they are receiving is both accurate, and from the device it should be. The additional security of NTS is broken down into two major parts: the TLS handshake, also called NTS-KE, and NTS for NTP [3]. 
+	The first portion of this process is the Transport Layer Security (TLS) handshake. It’s the protocol that establishes an initial connection between a server and client and sets the ground rules for their interaction in future communications. The version of TLS selected for this implementation is TLS 1.3. The process is as follows [4]: 
 
 
 ### NTS-KE:
-**Step 1**: The client connects to the server via, commonly via TCP, and initiates first contact. TCP is a transfer protocol that prioritizes accuracy of transmitted data over speed, and is the counterpart to UDP. The TCP three way handshake occurs with the client sending a SYN, the server responding with a SYN-ACK to acknowledge the signal, and the client finally responding with an ACK to acknowledge its acknowledgement. At this point the server and client have established a connection but the connection is not yet secured by TLS. [RFC 9846]  
+**Step 1**: The client connects to the server via, commonly via TCP, and initiates first contact. TCP is a transfer protocol that prioritizes accuracy of transmitted data over speed, and is the counterpart to UDP. The TCP three way handshake occurs with the client sending a SYN, the server responding with a SYN-ACK to acknowledge the signal, and the client finally responding with an ACK to acknowledge its acknowledgement. At this point the server and client have established a connection but the connection is not yet secured by TLS. [4]  
 
 **Step 2**: The client will begin TLS by sending the server a ClientHello message. This message contains multiple fields that communicate information to the server. The breakdown is as follows:  
 
@@ -106,9 +106,9 @@ A large portion of this project is its Network Time Security (NTS) capabilities.
 
 The client also generates a secret key, and a public key. The public key is included in the ClientHello. 
 
-After all of this information is sent the server knows what the client supports and knows its public key.  [RFC 9846]  
+After all of this information is sent the server knows what the client supports and knows its public key.  [4]  
 
-**Step 3**: ServerHello is the response the server sends after receiving the ClientHello. It is structurally the same as the ClientHello, including the same primary fields. It ,however, only responds with the extensions needed to secure a connection. The ClientHello sends the server its preferred settings and parameters as a list of options and the server selects among those options. Like the client the server also develops both a secret and a public key. The public key is among the extensions returned to the client. At the end of this step the client and server have exchnaged public keys and derived a shared secret.  [RFC 9846]
+**Step 3**: ServerHello is the response the server sends after receiving the ClientHello. It is structurally the same as the ClientHello, including the same primary fields. It ,however, only responds with the extensions needed to secure a connection. The ClientHello sends the server its preferred settings and parameters as a list of options and the server selects among those options. Like the client the server also develops both a secret and a public key. The public key is among the extensions returned to the client. At the end of this step the client and server have exchnaged public keys and derived a shared secret.  [4]
 
 **Step 4**: To generate the keys needed to authenticate, TLS uses the HMAC-based Extract-and-Expand Key Derivation Function (HKDF). The function is defined below: 
 
@@ -127,19 +127,19 @@ After all of this information is sent the server knows what the client supports 
                            Transcript-Hash(Messages), Hash.length)
 
 
-With the keys acquired, the server and client encrypt the remaining steps in the handshake with these parameters. This encryption protects the confidentiality of the rest of the authentication.  [RFC 9846]
+With the keys acquired, the server and client encrypt the remaining steps in the handshake with these parameters. This encryption protects the confidentiality of the rest of the authentication.  [4]
 
-**Step 5**: This step is where the server sends its Certificate message. This is done to provide the client with the server’s identity credentials. The client then performs several checks before accepting the server’s identity. The client verifies the server’s, hostname, key usage, and cryptographic validity among others.  [RFC 9846]
+**Step 5**: This step is where the server sends its Certificate message. This is done to provide the client with the server’s identity credentials. The client then performs several checks before accepting the server’s identity. The client verifies the server’s, hostname, key usage, and cryptographic validity among others.  [4]
 
-**Step 6**: The server sends a CertificateVerify message to prove that it controls the private key associated with the present certificate. It does this by generating a digital signature using the private key and algorithms, which the server and client agree on via the ClientHello and ServerHello. If the verification from steps 5 and 6 complete, the client has evidence the server possesses the private key and signed the current handshake. [RFC 9846]
+**Step 6**: The server sends a CertificateVerify message to prove that it controls the private key associated with the present certificate. It does this by generating a digital signature using the private key and algorithms, which the server and client agree on via the ClientHello and ServerHello. If the verification from steps 5 and 6 complete, the client has evidence the server possesses the private key and signed the current handshake. [4]
 
-**Step 7**: The server sends a Finished message to the client telling it it possesses the needed secrets and is ready for secure communication.  [RFC 9846]
+**Step 7**: The server sends a Finished message to the client telling it it possesses the needed secrets and is ready for secure communication.  [4]
 
-**Step 8**: The client responds with its own Finished message to communicate the same thing. With this the TLS handshake is concluded and the devices are able to communicate securely.  [RFC 9846]
+**Step 8**: The client responds with its own Finished message to communicate the same thing. With this the TLS handshake is concluded and the devices are able to communicate securely.  [4]
 
-**Step 9**: With the handshake completed, the server and client exchange secret application data. The client sends a NTS-KE request. The server processes it and responds with the negotiated parameters and the initial cookies for NTS communications. The purpose of this step is to allow the different devices to communicate with the various applications running on the respective machines. Examples of such applications are: Web Browsing (HTTPS), APIs and Mobile Apps, Email, Messaging, and Database connections. Of course, for the NTP server, none of these applications will be used.  [RFC 9846]
+**Step 9**: With the handshake completed, the server and client exchange secret application data. The client sends a NTS-KE request. The server processes it and responds with the negotiated parameters and the initial cookies for NTS communications. The purpose of this step is to allow the different devices to communicate with the various applications running on the respective machines. Examples of such applications are: Web Browsing (HTTPS), APIs and Mobile Apps, Email, Messaging, and Database connections. Of course, for the NTP server, none of these applications will be used.  [4]
 
-This communication took place over TCP port 4460, however once the NTS-KE is complete, that connection ends and the NTP communications happen over UDP port 123. This is because the TCP and the TLS tunnel add much overhead that slows down the rate the devices can communicate. UDP requires much less overhead as it avoids retransmission and ordered-delivery behavior that can introduce variability in timing. [RFC 8915][RFC 5905]  
+This communication took place over TCP port 4460, however once the NTS-KE is complete, that connection ends and the NTP communications happen over UDP port 123. This is because the TCP and the TLS tunnel add much overhead that slows down the rate the devices can communicate. UDP requires much less overhead as it avoids retransmission and ordered-delivery behavior that can introduce variability in timing. [3][5]  
 
 The process is displayed in the diagram below: 
 
@@ -160,9 +160,9 @@ The process is displayed in the diagram below:
 | NTS Authenticator            | 
 
 
-The NTPv4 Header contains the bulk of the NTP info and will be further discussed later. The *Unique Identifier* is a random value of at least 32 bytes. This random value is how each request is differentiated from others. The *NTS Cookie* was received in the NTS-KE section and is used to tell the server how to interpret the authentication tags, it does not act as the authenticator itself. The cookie is consumed after use. The *NTS cookie placeholder* is where the client can tell the server how many cookies it wants in return to then use in future communications. The *NTS authenticator* is the information that confirms to the server that the client is an authorized recipient. [RFC 8915]
+The NTPv4 Header contains the bulk of the NTP info and will be further discussed later. The *Unique Identifier* is a random value of at least 32 bytes. This random value is how each request is differentiated from others. The *NTS Cookie* was received in the NTS-KE section and is used to tell the server how to interpret the authentication tags, it does not act as the authenticator itself. The cookie is consumed after use. The *NTS cookie placeholder* is where the client can tell the server how many cookies it wants in return to then use in future communications. The *NTS authenticator* is the information that confirms to the server that the client is an authorized recipient. [3]
 
-**Step 2**: This is when the client authenticates the NTP request. It uses Authenticated Encryption with Associated Data (AEAD) to protect the packet. The formula is described below: [RFC 8915]
+**Step 2**: This is when the client authenticates the NTP request. It uses Authenticated Encryption with Associated Data (AEAD) to protect the packet. The formula is described below: [3]
 
 ```math
 C = \mathrm{AEAD\_Encrypt}(K, N, P, A)
@@ -174,13 +174,13 @@ $P$ = The only Value that gets encrypted. All other fields are authenticated, bu
 $A$ = The NTP Header and Extension Fields.  
 $C$ = The Authenticated Encryption Output.  
 
-**Step 3**: The client transmits the packet over UDP port 123. The reason UDP is used over TCP was specified above. [RFC 5905]
+**Step 3**: The client transmits the packet over UDP port 123. The reason UDP is used over TCP was specified above. [5]
 
 **Step 4**: The server receives the NTP request. This is the most important stage in the Client Communication Subsystem and happens in 4 stages: 
 		*4.1* - The server captures the time T2 that the packet arrived at its network interface. It captures this time before doing any analysis on the received packet.  
 		*4.2* - The server parses the NTP packet and verifies that it possesses all the required fields that satisfy both NTP and NTS protocols. If the packet is malformed it will reject it.  
 		*4.3* - Recover NTS credentials. The server will extract the cookie from the request, retrieve all necessary keys from it. This allows the server to know how to respond with the client without it needing to have a record of all past interactions.  
-		*4.4* - Verify the NTS authenticator. With the Client-to-Server (C2S) key and AEAD algorithm extracted from the cookie the server will verify the NTS authenticator sent with the request. If it succeeds, the packet will be accepted as an NTP request.[RFC 8915]  
+		*4.4* - Verify the NTS authenticator. With the Client-to-Server (C2S) key and AEAD algorithm extracted from the cookie the server will verify the NTS authenticator sent with the request. If it succeeds, the packet will be accepted as an NTP request.[3]  
 
 **Step 5**: The server will construct an NTP response. The server will use the current synchronized time provided by the Clock Synchronization Subsystem. Four total timestamps are needed to perform the synchronization. 
 
@@ -210,11 +210,11 @@ It creates an NTP response containing[https://www.ntp.org/reflib/brief/flow/flow
 | 320–383 | **Transmit Timestamp** $(T_3)$ | 64-bit timestamp of when this S2C reply departed the server. |
 
 
-$T_3$ is a challenge due to the fact that a lot of cryptographic processing happens after it is captured. To best counter this, $T_3$ needs to be captured as one of the last things added to the packet to have the least possible amount of steps after it, before transmission. [RFC 5905]
+$T_3$ is a challenge due to the fact that a lot of cryptographic processing happens after it is captured. To best counter this, $T_3$ needs to be captured as one of the last things added to the packet to have the least possible amount of steps after it, before transmission. [5]
 
-**Step 6**: The server generates replacement cookies according to the amount specified in the clients original request. [RFC 8915]
+**Step 6**: The server generates replacement cookies according to the amount specified in the clients original request. [3]
 
-**Step 7**: The server authenticates and transmits its response. It follows the same AEAD algorithm agreed upon previously, and formats the packet in the same structure as step 2. However, instead of the C2S key, it uses the Server-to-Client (S2C) key instead. Once the packet has been authenticated it transmits it over UDP port 123. [RFC 8915]
+**Step 7**: The server authenticates and transmits its response. It follows the same AEAD algorithm agreed upon previously, and formats the packet in the same structure as step 2. However, instead of the C2S key, it uses the Server-to-Client (S2C) key instead. Once the packet has been authenticated it transmits it over UDP port 123. [3]
 
 **Step 8**: The client receives the response and immediately captures $T_4$. It then follows the same verification process as step 4, this time retrieving and storing the returned cookies for future use. Once the packet has been accepted, it uses the 4 timestamps to calculate the clock offset and trip delay. 
 
@@ -233,7 +233,7 @@ $$
 \boxed{\delta = (T_4 - T_1) - (T_3 - T_2)}
 $$
 
-With the calculations complete and the timestamps acquired, the client is able to update its local clock according to any processes and algorithms it chooses. [RFC 8915]
+With the calculations complete and the timestamps acquired, the client is able to update its local clock according to any processes and algorithms it chooses. [3]
 
 
 
@@ -254,15 +254,15 @@ Mechanical models, electrical schematics, and PCB layouts are not applicable to 
 
 ## References
 
-[Chrony]“Chrony – Introduction,” chrony-project.org. https://chrony-project.org/ (accessed Dec. 03, 2026).  
+[1]“Chrony – Introduction,” chrony-project.org. https://chrony-project.org/ (accessed Dec. 03, 2026).  
 
-[Nftables]“Nftables - ArchWiki,” wiki.archlinux.org. https://wiki.archlinux.org/title/nftables (accessed Dec. 03, 2026).  
+[2]“Nftables - ArchWiki,” wiki.archlinux.org. https://wiki.archlinux.org/title/nftables (accessed Dec. 03, 2026).  
 
-[RFC 9846]E. Rescorla, “The Transport Layer Security (TLS) Protocol Version 1.3,” July 2026, doi: 10.17487/rfc9846.   
+[3]D. Franke, D. Sibold, K. Teichel, M. Dansarie, and R. Sundblad, “Network Time Security for the Network Time Protocol,” Sept. 2020, doi: 10.17487/rfc8915.  
 
-[RFC 8915]D. Franke, D. Sibold, K. Teichel, M. Dansarie, and R. Sundblad, “Network Time Security for the Network Time Protocol,” Sept. 2020, doi: 10.17487/rfc8915.  
+[4]E. Rescorla, “The Transport Layer Security (TLS) Protocol Version 1.3,” July 2026, doi: 10.17487/rfc9846.   
 
-[RFC 5905]D. Mills, J. Burbank, and W. Kasch, “Network Time Protocol Version 4: Protocol and Algorithms Specification,” June 2010, doi: 10.17487/rfc5905.
+[5]D. Mills, J. Burbank, and W. Kasch, “Network Time Protocol Version 4: Protocol and Algorithms Specification,” June 2010, doi: 10.17487/rfc5905.
 
 [NTP Chart]D. L. Mills, “NTP Procedure Descriptions and Flow Diagrams.” University of Delaware, Apr. 16, 2005. Accessed: Dec. 03, 2026. [Online]. Available: https://www.ntp.org/reflib/brief/flow/flow.pdf  
 
