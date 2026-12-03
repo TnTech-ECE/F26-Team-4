@@ -190,7 +190,7 @@ $T_3$ = The time the server sends its response
 $T_4$ = the time the client receives the response from the server  
 
 
-It creates an NTP response containing[https://www.ntp.org/reflib/brief/flow/flow.pdf]:  
+It creates an NTP response containing[6]:  
 
 
 | Bits | Field Name | Description (in an S2C Packet) |
@@ -264,5 +264,5 @@ Mechanical models, electrical schematics, and PCB layouts are not applicable to 
 
 [5]D. Mills, J. Burbank, and W. Kasch, “Network Time Protocol Version 4: Protocol and Algorithms Specification,” June 2010, doi: 10.17487/rfc5905.
 
-[NTP Chart]D. L. Mills, “NTP Procedure Descriptions and Flow Diagrams.” University of Delaware, Apr. 16, 2005. Accessed: Dec. 03, 2026. [Online]. Available: https://www.ntp.org/reflib/brief/flow/flow.pdf  
+[6]D. L. Mills, “NTP Procedure Descriptions and Flow Diagrams.” University of Delaware, Apr. 16, 2005. Accessed: Dec. 03, 2026. [Online]. Available: https://www.ntp.org/reflib/brief/flow/flow.pdf  
 
