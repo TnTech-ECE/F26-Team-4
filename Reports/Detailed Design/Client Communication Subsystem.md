@@ -55,7 +55,7 @@ This subsystem interfaces directly with the Clock Synchronization (CS) subsystem
 ## Analysis
 
 **NTS and TLS Security**  
-A large portion of this project is its Network Time Security (NTS) capabilities. NTS is the protocol that allows the clients of our server to be sure the NTP signal they are receiving is both accurate, and from the device it should be. The additional security of NTS is broken down into two major parts: the TLS handshake, also called NTS-KE, and NTS for NTP. 
+A large portion of this project is its Network Time Security (NTS) capabilities. NTS is the protocol that allows the clients of our server to be sure the NTP signal they are receiving is both accurate, and from the device it should be. The additional security of NTS is broken down into two major parts: the TLS handshake, also called NTS-KE, and NTS for NTP [8915]. 
 	The first portion of this process is the Transport Layer Security (TLS) handshake. It’s the protocol that establishes an initial connection between a server and client and sets the ground rules for their interaction in future communications. The version of TLS we implemented is specified as TLS 1.3. The process is as follows [RFC 9846]: 
 
 
