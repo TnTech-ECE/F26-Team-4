@@ -55,14 +55,24 @@ For monitoring the systems functions we will have a few systems in place. We wil
 Provide detailed information about the inputs, outputs, and data transferred to other subsystems. Ensure specificity and thoroughness, clarifying the method of communication and the nature of the data transmitted.  
 
 **Inputs:**  
-IPv4 NTP transmission from upstream NTP sources such as NIST. These transmissions inter the system on UDP port 123.  
-Inbound SSH Communication on TCP port 22.  
-Inbound NTS-KE Communication on TCP port 4460.  
+| Input                                         | Source                          | Purpose                        |
+|-----------------------------------------------|---------------------------------|--------------------------------|
+| Inbound NTP requests on UDP port 123          | Clients                         | Requests for Synchronized time |
+| Inbound Upstream NTP requests on UDP port 123 | Upstream NTP servers (NIST)     | Additional Reliable Timesource |
+| Clock offset, stratum, synchronization status | Clock Synchronization Subsystem | Monitoring                     |
+| NTP Server and Client Statistics              | Client Communication Subsystem  | Monitoring                     |
+| Inbound SSH Communication on TCP port 22      | Admin PC                        | Admin control and monitoring   |
+| Inbound NTS-KE Communication on TCP port 4460 | Clients                         | Authentication                 |
+
 
 **Outputs:**  
-Outbound SSH Communication on TCP port 22.  
-NTPv4 Communication to Clients on UDP port 123.  
-Database file copies using SCP over TCP port 22.  
+| Output                                                     | Destination          | Purpose                                             |
+|------------------------------------------------------------|----------------------|-----------------------------------------------------|
+| Outbound SSH Communication on TCP port 22                  | Admin PC             | Monitoring and Control                              |
+| Outbound NTS-KE Communication on TCP port 4460             | Clients              | Authentication                                      |
+| Outbound NTP requests                                      | Upstream Timesources | Clock Synchronization                               |
+| Copied database files using SCP through SSH on TCP port 22 | Admin PC             | Monitoring and Dashboard creation through Streamlit |
+| Responses to NTP requests on UDP port 123.                 | Clients              | Transmition of Synchronized time to clients         |
 
 
 
