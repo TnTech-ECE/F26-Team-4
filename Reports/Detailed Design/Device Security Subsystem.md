@@ -147,7 +147,7 @@ The commands are as follows [Linux Commands][Nftables commands]:
 _chronyc -n tracking:_   
 	Provides information on individual NTP requests such as source Ip, offset, reference time, delay, and stratum. It will be used by ntp_metrics and ntp_logs tables.   
 
-_sudo chrony serverstats:_  
+_sudo chronyc serverstats:_  
 	Displays traffic statistics for the chrony daemon. Shows interactions with clients, and various statistics related to its function as an NTP source for clients.  It will be used by ntp_metrics.  
 
 _chronyc -n sources -v:_  
