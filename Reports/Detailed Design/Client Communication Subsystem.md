@@ -48,9 +48,9 @@ CC02 will be satisfied by the NTS-specific configuration of the Chrony software[
 
 CC03 will be satisfied by the use of NFTables, a lightweight firewall, to inspect inbound and outbound traffic[2].  
 
-CCO4 will be satisfied by conforming to IPv4 standards. This will allow NTP server to communicate over various communication media, such as Ethernet, Fiber Optic Cable, and even WiFi. However, we will only be using ethernet in this design.   
+CC04 will be satisfied by conforming to IPv4 standards. This will allow NTP server to communicate over various communication media, such as Ethernet, Fiber Optic Cable, and even WiFi. However, we will only be using ethernet in this design.   
 
-CCO5, CCO6, CC07, and CCO8 will be satisfied by the use of Chrony, and its configurations.   
+CC05, CC06, CC07, and CC08 will be satisfied by the use of Chrony, and its configurations.   
 
 ## Interface with Other Subsystems
 
