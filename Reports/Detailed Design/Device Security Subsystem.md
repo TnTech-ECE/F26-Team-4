@@ -19,14 +19,25 @@ The team should set specifications for each subsystem. These specifications may 
 
 Every subsystem must incorporate at least one constraint stemming from standards, ethics, or socio-economic factors.  
 
-DS01 - The device shall allow remote encrypted access through SSH  
-DS02 - The device shall allow Admin access through SSH key Authentication.   
-DS03 - The device shall prohibit remote root login  
-DS04 - All device ports except TCP 4460, 22, and UDP 123 shall be locked down.    
-DS05 - The device shall allow authorized users to monitor NTP service actions and synchronization status.   
-DS06 - The device shall store server health data, Chrony logs, and security logs in a database for admin monitoring.   
-DS07 - The device shall conform to SSH protocols defined in RFC 4251  
+DS01 - The device shall allow remote encrypted access through SSH.  
+This is to provide secure administrator access with minimal vulnerabilities.  
 
+DS02 - The device shall allow Admin access through SSH key Authentication.  
+SSH Key Auth replaces password authentication to limit human error through easily compromised passwords.   
+
+DS03 - The device shall prohibit remote root login.  
+This is to prevent attackers from gaining full system control at login.  
+
+DS04 - Traffic on all ports except TCP 4460, 22, and UDP 123 shall be restricted.  
+Limiting available ports limits potential access points and vulnerabilities attackers can exploit.  
+
+DS05 - The device shall allow authorized users to monitor NTP service actions and synchronization status.   
+Secure monitoring of system operations is imperative for the long term effectivness of a system. 
+
+DS06 - The device shall store server health data, Chrony logs, and security logs in a database for admin monitoring.   
+This allows admins to monitor the functionality of the NTP server.  
+
+DS07 - The device shall conform to SSH protocols defined in RFC 4251  
 
 
 ## Overview of Proposed Solution
@@ -188,7 +199,7 @@ This command will use SCP to transmit the database backup to the admin’s PC. T
 **Step 3:** Then using a Streamlit script written in python, that information will be displayed as a web display. 
 ```
 import sqlite3            #used to interact directly with SQLite databases
-from pathlib import path  #allows the use of file paths
+from pathlib import Path  #allows the use of file paths
 import streamlit 
 
 DB_PATH = Path(__file__).parent / "ntp_database_backup.db"
