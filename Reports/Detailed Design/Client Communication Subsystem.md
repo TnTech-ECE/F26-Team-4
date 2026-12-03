@@ -241,9 +241,11 @@ The below diagram showcases this process:
 <img src="../figures/NTP_Request.svg" alt = "NTP Diagram" width="600">
 
 
-### PSA For Grader: 
+### Notes For the Grader: 
 
-Specific steps for configuring Chrony to operate in the ways specified previously are not yet included in this document. Setup and config steps are coming, and will be implemented by the start of Captsone 2. 
+Specific steps for configuring Chrony to operate in the ways specified previously are not yet included in this document. Setup and config steps are coming, and will be implemented by the start of Captsone 2. Due to the nature of this subsystem in leu of a operational flowchart that showcases decision making, I went with two sequence charts that show the processes at play. I considered this fitting because there isnt much decision making to be made, however if you'd rather me include somehting other than them, let me know and I will. 
+
+Mechanical models, electrical schematics, and PCB layouts are not applicable to this subsystem.
 
 
 ## References
