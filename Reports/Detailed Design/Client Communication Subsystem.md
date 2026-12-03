@@ -3,15 +3,15 @@
 
 ## Function of the Subsystem
 
-The client communication subsystem is responsible for the security and delivery of the Network Time Protocol (NTP) data to the different devices on the network. It interfaces directly with the Clock Synchronization system to relay the system time dedicated by that system to its clients. Chrony is the software driving all NTP communication and synchronization. It allows the communications to be secured by Network Time Security (NTS) protocols. 
+The client communication subsystem is responsible for the security and delivery of the Network Time Protocol (NTP) data to the different devices on the network. It interfaces directly with the Clock Synchronization system to relay the system time dictated by that system to its clients. Chrony is the software driving all NTP communication and synchronization. It allows the communications to be secured by Network Time Security (NTS) protocol. 
 
-Upon startup the subsystem will receive the system time, as dictated by the Clock Synchronization subsystem. Before any NTP data will be transferred all clients must be authorized. To do this NTS uses the TLS handshake. This handshake takes place by the client initially reaching out to the server to ask for permission to communicate. Once accepted the client and server will negotiate credentials to be used during future communications. Once established the server will give the client cookies that act as proof of identity, the handshake concludes, and does not need to be repeated as long as the devices stay online. 
+Upon startup the subsystem will receive the system time, as dictated by the Clock Synchronization subsystem. Before any NTP data will be transferred all clients must be authorized. To do this NTS uses the TLS handshake. This handshake takes place by the client initially reaching out to the server to ask for permission to communicate. Once accepted the client and server will negotiate credentials to be used during future communications. Once established, the server will give the client cookies that act as proof of identity, the handshake concludes, and does not need to be repeated as long as the devices stay online. 
 
-Now that the client is an authorized NTP recipient, it can request data from the server. The client constructs a request containing 4 main sections. A unique identifier, one of the NTS cookies, the number of cookies it would like in return, and an authenticator. This completed packet is then sent to the server. 
+Now that the client is an authorized NTP recipient, it can request data from the server. The client constructs a request containing four main sections. A unique identifier, one of the NTS cookies, the number of cookies it would like in return, and an authenticator. This completed packet is then sent to the server. 
 
-The server will validate the request using the cookie and construct an NTP response. It will capture its system time in the moment it receives the request. It will construct its response including the 3 timestamps it possesses, its estimated offset, and its return cookies before sending it back to the client. 
+The server will validate the request using the cookie and construct an NTP response. It will capture its system time at the moment it receives the request. It will construct its response including the 3 timestamps it possesses, its estimated offset, and its return cookies before sending it back to the client. 
 
-The client will validate the response, and then calculate its exact offset from the server clock using the 4 timestamps it possesses. It will then correct its system clock by slewing to the desired time. 
+The client will validate the response and then calculate its exact offset from the server clock using the four timestamps it possesses. It will then correct its system clock by slewing to the desired time. 
 
 
 ## Specifications and Constraints
@@ -23,28 +23,32 @@ CC02 - The subsystem shall use UDP port 123 and TCP port 4460 by default.
 These are the default ports for NTP and NTS operations. 
 
 CC03 - Network communication shall be subject to the Device Security Subsystem's firewall configuration.  
+This is to ensure only desired communications are allowed into the subsystem. 
 
 CC04 - NTP communication shall operate over any IPv4 compatible interface, without requiring a particular medium.   
-IPv4 is supported by a large portion of network capable devices, and it's use will allow for the most compatibility with clients.
+IPv4 is supported by a large portion of network-capable devices, and its use will allow for the highest likelyhood of compatibility with clients.
 
-CC05 - The Subsystem shall conform to TLS 1.3 protocols defined in RFC 9846.   
+CC05 - The subsystem shall conform to TLS 1.3 protocols defined in RFC 9846.   
+This is because TLS 1.3 is a requirement for NTS functionality. 
 
-CC06 - The Subsystem shall conform to NTPv4 protocols defined in RFC 5905.   
+CC06 - The subsystem shall conform to NTPv4 protocols defined in RFC 5905.   
+Conformity to NTP protocols is a requirement for the project.
 
-CC07 - The Subsystem shall conform to NTS protocols defined in RFC 8915.  
+CC07 - The subsystem shall conform to NTS protocols defined in RFC 8915.  
+Conformity to NTS protocols is a requirement for the project.
 
-CC08 - The Software employed shall be free and open source.  
-This is to make the construction of this system accessible and allow maximum customization for any user who may choose to undergo this project. 
+CC08 - The software employed shall be free and open source.  
+This is to make the construction of this system accessible and allow maximum customization for any user who may choose to undertake this project. 
 
 ## Overview of Proposed Solution
 
 CC01 will be satisfied through the use of NTS for NTP transmission. NTS (Network Time Security) is a protocol designed to add security functionality to NTP (Network Time Protocol) operations. NTS uses authentication and encryption throughout its communications to ensure transmissions are accurate and from the expected source.   
 
-CC02 will be satisfied by the NTS specific configuration of the Chrony software[chrony], and enforced by the use of a firewall to lock down other ports.   
+CC02 will be satisfied by the NTS-specific configuration of the Chrony software[chrony], and enforced by the use of a firewall to restrict traffic on other ports.   
 
 CC03 will be satisfied by the use of NFTables, a lightweight firewall, to inspect inbound and outbound traffic[nftables].  
 
-CCO4 will be satisfied by conforming to IPv4 standards. This will allow NTP server to communicate over many mediums, such as Ethernet, Fiber Optic Cable, and even WiFi. However we will only be using ethernet in this design.   
+CCO4 will be satisfied by conforming to IPv4 standards. This will allow NTP server to communicate over various communication media, such as Ethernet, Fiber Optic Cable, and even WiFi. However, we will only be using ethernet in this design.   
 
 CCO5, CCO6, CC07, and CCO8 will be satisfied by the use of Chrony, and its configurations.   
 
@@ -56,7 +60,7 @@ This subsystem interfaces directly with the Clock Synchronization (CS) subsystem
 
 | Software  | Function                                                            | Source                                                      | Cost |
 |-----------|---------------------------------------------------------------------|-------------------------------------------------------------|------|
-| Chrony   | Handle NTS authenticated NTP communications.                         | [https://www.openssh.org/](https://chrony-project.org/)     | $0   |
+| Chrony    | Handle NTS authenticated NTP communications.                        | (https://chrony-project.org/)                               | $0   |
 
 The only software this subsystem requires in Chrony. 
 
@@ -243,23 +247,22 @@ The below diagram showcases this process:
 
 ### Notes For the Grader: 
 
-Specific steps for configuring Chrony to operate in the ways specified previously are not yet included in this document. Setup and config steps are coming, and will be implemented by the start of Captsone 2. Due to the nature of this subsystem in leu of a operational flowchart that showcases decision making, I went with two sequence charts that show the processes at play. I considered this fitting because there isnt much decision making to be made, however if you'd rather me include somehting other than them, let me know and I will. 
+Specific steps for configuring Chrony to operate in the ways specified previously are not yet included in this document. Setup and config steps are coming, and will be implemented by the start of Captsone 2. Due to the nature of this subsystem in leu of an operational flowchart that showcases decision making, I went with two sequence charts that show the processes at play. I considered this fitting because the vast majority of this subsystem is the following of sequences, however if you'd rather me include somehting other than them, let me know and I will. 
 
 Mechanical models, electrical schematics, and PCB layouts are not applicable to this subsystem.
 
 
 ## References
 
-All sources that have contributed to the detailed design and are not considered common knowledge should be duly cited, incorporating multiple references.
+[Chrony]“Chrony – Introduction,” chrony-project.org. https://chrony-project.org/ (accessed Dec. 03, 2026).  
 
-Chrony Documentation
-NFTables documentation
-RFC 9846 — The Transport Layer Security (TLS) Protocol Version 1.3  
-RFC 8915 — Network Time Security for the Network Time Protocol   
-RFC 5905 — Network Time Protocol Version 4  
-NTP chart pdf
+[Nftables]“Nftables - ArchWiki,” wiki.archlinux.org. https://wiki.archlinux.org/title/nftables (accessed Dec. 03, 2026).  
 
+[RFC 9846]E. Rescorla, “The Transport Layer Security (TLS) Protocol Version 1.3,” July 2026, doi: 10.17487/rfc9846.   
 
-## References
+[RFC 8915]D. Franke, D. Sibold, K. Teichel, M. Dansarie, and R. Sundblad, “Network Time Security for the Network Time Protocol,” Sept. 2020, doi: 10.17487/rfc8915.  
 
-All sources that have contributed to the detailed design and are not considered common knowledge should be duly cited, incorporating multiple references.
+[RFC 5905]D. Mills, J. Burbank, and W. Kasch, “Network Time Protocol Version 4: Protocol and Algorithms Specification,” June 2010, doi: 10.17487/rfc5905.
+
+[NTP Chart]D. L. Mills, “NTP Procedure Descriptions and Flow Diagrams.” University of Delaware, Apr. 16, 2005. Accessed: Dec. 03, 2026. [Online]. Available: https://www.ntp.org/reflib/brief/flow/flow.pdf  
+
