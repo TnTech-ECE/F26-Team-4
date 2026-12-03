@@ -59,8 +59,8 @@ The NEO-M8T connects to the Processor as such:
 As can be seen, the corresponding Rx and Tx, and the pins for PPS emission and reception are directly aligned.
 
 The pins being used are:
-- **GPIO 8 (Physical Pin ?) for UART Tx to the NEO-8MT**
-- **GPIO 10 (Physical Pin ?) for UART Rx from the NEO-8MT**
+- **GPIO 14 (Physical Pin ?) for UART Tx to the NEO-8MT**
+- **GPIO 15 (Physical Pin ?) for UART Rx from the NEO-8MT**
 - **GPIO 12 (Physical Pin ?) for PPS from the NEO-M8T**
 
 ### UART Protocol
