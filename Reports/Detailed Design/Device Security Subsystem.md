@@ -226,6 +226,11 @@ streamlit.title("NTP Server Monitoring Dashboard")
 | **No GUI software** (Linux Commands Only) | No additional vulnerability, resources used, or softwares added and configured.                                                                     | No visual representation of data, all information has to be gleaned from logs and text files. No automatic updates, the commands have to be manually run every time the admin wants to see the status of the system. Also requires a higher level of system knowledge and understanding. |
 
 
+### Notes For the Grader: 
+
+Specific steps for configuration and setup of SSH Key Auth, the SQLite database, the data collection for the database, the Streamlit dashbaord, and all scripts related to these things are still under development and will be present in the final form of this document. The operational flowchart will also be implemented in the future. 
+
+Mechanical models, electrical schematics, and PCB layouts are not applicable to this subsystem.  
 
 ## References
 
