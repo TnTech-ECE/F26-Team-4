@@ -1,227 +1,263 @@
-# Device Security
+# Client Communication
 
 
 ## Function of the Subsystem
 
-Device security encapsulates the measures needed to protect the server from cybersecurity threats beyond incorrect timing data. It will allow our device to be safe from bad actors on its network. This subsystem acts as the filter for all incoming network traffic from the open internet and also the local networks it is providing NTP data on.   
+The client communication subsystem is responsible for the security and delivery of the Network Time Protocol (NTP) data to the different devices on the network. It interfaces directly with the Clock Synchronization system to relay the system time dedicated by that system to its clients. Chrony is the software driving all NTP communication and synchronization. It allows the communications to be secured by Network Time Security (NTS) protocols. 
 
-This subsystem will employ multiple softwares to do this. NFTables will act as the server’s firewall, locking down all unnecessary ports and monitoring incoming traffic for suspicion. Fail2Ban is an intrusion prevention software capable of dynamically banning incoming IP addresses that attempt too many connections in a short time frame. SQLite will be used as the database for logs and measurements, allowing the administrators a lightweight way to monitor the function of the system.   
+Upon startup the subsystem will receive the system time, as dictated by the Clock Synchronization subsystem. Before any NTP data will be transferred all clients must be authorized. To do this NTS uses the TLS handshake. This handshake takes place by the client initially reaching out to the server to ask for permission to communicate. Once accepted the client and server will negotiate credentials to be used during future communications. Once established the server will give the client cookies that act as proof of identity, the handshake concludes, and does not need to be repeated as long as the devices stay online. 
 
-Incoming NTP data from upstream servers will be verified by the subsystem and then allowed into the Clock Synchronization system for measurement and adjustment. NTP requests coming from the clients will be verified and allowed into the Client Communication subsystem.   
+Now that the client is an authorized NTP recipient, it can request data from the server. The client constructs a request containing 4 main sections. A unique identifier, one of the NTS cookies, the number of cookies it would like in return, and an authenticator. This completed packet is then sent to the server. 
 
+The server will validate the request using the cookie and construct an NTP response. It will capture its system time in the moment it receives the request. It will construct its response including the 3 timestamps it possesses, its estimated offset, and its return cookies before sending it back to the client. 
+
+The client will validate the response, and then calculate its exact offset from the server clock using the 4 timestamps it possesses. It will then correct its system clock by slewing to the desired time. 
 
 
 ## Specifications and Constraints
 
-This section should provide a list of constraints applicable to the subsystem, along with the rationale behind these limitations. For instance, constraints can stem from physics-based limitations or requirements, subsystem prerequisites, standards, ethical considerations, or socio-economic factors.
+CC01 - The subsystem shall authenticate all necessary Server-to-Client transmissions.     
+This is to satisfy the project requirement of having an NTS authenticated NTP server.   
 
-The team should set specifications for each subsystem. These specifications may require modifications, which must be authorized by the team. It could be necessary to impose additional constraints as further information becomes available.
+CC02 - The subsystem shall use UDP port 123 and TCP port 4460 by default.  
+These are the default ports for NTP and NTS operations. 
 
-Every subsystem must incorporate at least one constraint stemming from standards, ethics, or socio-economic factors.  
+CC03 - Network communication shall be subject to the Device Security Subsystem's firewall configuration.  
 
-DS01 - The device shall allow remote encrypted access through SSH.  
-This is to provide secure administrator access with minimal vulnerabilities.  
+CC04 - NTP communication shall operate over any IPv4 compatible interface, without requiring a particular medium.   
+IPv4 is supported by a large portion of network capable devices, and it's use will allow for the most compatibility with clients.
 
-DS02 - The device shall allow Admin access through SSH key Authentication.  
-SSH Key Auth replaces password authentication to limit human error through easily compromised passwords.   
+CC05 - The Subsystem shall conform to TLS 1.3 protocols defined in RFC 9846.   
 
-DS03 - The device shall prohibit remote root login.  
-This is to prevent attackers from gaining full system control at login.  
+CC06 - The Subsystem shall conform to NTPv4 protocols defined in RFC 5905.   
 
-DS04 - Traffic on all ports except TCP 4460, 22, and UDP 123 shall be restricted.  
-Limiting available ports limits potential access points and vulnerabilities attackers can exploit.  
+CC07 - The Subsystem shall conform to NTS protocols defined in RFC 8915.  
 
-DS05 - The device shall allow authorized users to monitor NTP service actions and synchronization status.   
-Secure monitoring of system operations is imperative for the long term effectivness of a system. 
-
-DS06 - The device shall store server health data, Chrony logs, and security logs in a database for admin monitoring.   
-This allows admins to monitor the functionality of the NTP server.  
-
-DS07 - The device shall conform to SSH protocols defined in RFC 4251  
-
+CC08 - The Software employed shall be free and open source.  
+This is to make the construction of this system accessible and allow maximum customization for any user who may choose to undergo this project. 
 
 ## Overview of Proposed Solution
 
-There are two major areas of focus for this subsystem being security and monitoring. Both of which will be discussed here.   
+CC01 will be satisfied through the use of NTS for NTP transmission. NTS (Network Time Security) is a protocol designed to add security functionality to NTP (Network Time Protocol) operations. NTS uses authentication and encryption throughout its communications to ensure transmissions are accurate and from the expected source.   
 
-For inbound security, a few softwares will be employed to ensure the safety of the server. NFTables will serve as the system firewall, blocking unused ports and restricting outside access unless from specified sources. Fail2Ban is an intrusion prevention software that will monitor NFTables’s logs and dynamically ban IP addresses that act suspiciously. Together these softwares will ensure traffic is coming from the sources we expect and into the server through the ports we expect.   
+CC02 will be satisfied by the NTS specific configuration of the Chrony software[chrony], and enforced by the use of a firewall to lock down other ports.   
 
-For monitoring the systems functions we will have a few systems in place. We will develop a database using SQLite to hold information regarding the function of the server. This will include logs from Chrony, to monitor NTP requests from clients, offset, accuracy of time sources, etc.. Logs from NFTables will be included to monitor potential threats and the flow of traffic. And general system information will be included such as CPU, memory, and disk usage. This information will be collected by a Python script, and inserted to the database using SQL. This script will trigger on set intervals to ensure the information in the database is recent and accurate. An admin will be able to view this information by connecting to the server using Secure Shell (SSH). Then using Secure Copy Protocol (SCP) the admin will download a copy of the database and then display it on their PC as a web app using Streamlit. Further description of this process is included in the Analysis section.   
+CC03 will be satisfied by the use of NFTables, a lightweight firewall, to inspect inbound and outbound traffic[nftables].  
 
+CCO4 will be satisfied by conforming to IPv4 standards. This will allow NTP server to communicate over many mediums, such as Ethernet, Fiber Optic Cable, and even WiFi. However we will only be using ethernet in this design.   
 
+CCO5, CCO6, CC07, and CCO8 will be satisfied by the use of Chrony, and its configurations.   
 
 ## Interface with Other Subsystems
 
-Provide detailed information about the inputs, outputs, and data transferred to other subsystems. Ensure specificity and thoroughness, clarifying the method of communication and the nature of the data transmitted.  
-
-**Inputs:**  
-IPv4 NTP transmission from upstream NTP sources such as NIST. These transmissions inter the system on UDP port 123.  
-Inbound SSH Communication on TCP port 22.  
-Inbound NTS-KE Communication on TCP port 4460.  
-
-**Outputs:**  
-Outbound SSH Communication on TCP port 22.  
-NTPv4 Communication to Clients on UDP port 123.  
-Database file copies using SCP over TCP port 22.  
-
-
+This subsystem interfaces directly with the Clock Synchronization (CS) subsystem. CS determines the system time using the GPS and various time sources that is then transmitted to clients through this Client Communication (CC) subsystem. Additionally CC interfaces with the Device Security subsystem through its firewall. Device Security employs NFTables, a secure firewall, to lock down unnecessary ports. CC uses ports 4460 and 123 both inbound and outbound, and as such, NFTables will not restrict traffic on these ports.  
 
 ## BOM
 
-Provide a comprehensive list of all necessary components along with their prices and the total cost of the subsystem. This information should be presented in a tabular format, complete with the manufacturer, part number, distributor, distributor part number, quantity, price, and purchasing website URL. If the component is included in your schematic diagram, ensure inclusion of the component name on the BOM (i.e R1, C45, U4).
-
-As this is a software focused subsystem, all materials listed will be software.
- 
 | Software  | Function                                                            | Source                                                      | Cost |
 |-----------|---------------------------------------------------------------------|-------------------------------------------------------------|------|
-| OpenSSH   | Secure remote access and file transfer                              | https://www.openssh.org/                                    | $0   |
-| NFTables  | Traffic filtering and firewall                                      | https://wiki.nftables.org/wiki-nftables/index.php/Main_Page| $0   |
-| Fail2Ban  | Intrusion Prevention                                                | https://github.com/fail2ban/fail2ban                        | $0   |
-| Python3   | Data collection, database initialization, and dashboard programming | https://www.python.org/downloads/                           | $0   |
-| SQLite    | Information storage database                                        | https://www.sqlite.org/                                     | $0   |
-| Streamlit | Admin monitoring dashbaord                                          | https://streamlit.io/                                       | $0   |
+| Chrony   | Handle NTS authenticated NTP communications.                         | [https://www.openssh.org/](https://chrony-project.org/)     | $0   |
 
-All of the above softwares are free and open source. 
-
+The only software this subsystem requires in Chrony. 
 
 ## Analysis
 
-
-### Monitoring:  
-For all systems like this administrators need to be able to see what is happening at any given time. However, this needs to be handled in a way that ensures the security of the device and also does not inhibit general functionality.   
-	To achieve this, we will make use of SSH (Secure Shell). It is a network protocol that creates an encrypted connection between a client (Administrator PC) and server (NTP Server). The NTP server will run an SSH server, allowing an authenticated client to connect and run commands on the server remotely. This SSH server will allow connections on TCP port 22 and will run completely independently on the NTP Server and its functionality.   
-	To connect to a server machine, the client can run:  
-  ```
-	Ssh admin@192.168.0.1 (example IP)
-```
-Which will open up a terminal on the server and allow the administrator to run commands that operate on the server's system and not the clients. The results of these commands are securely transmitted back to the client over port 22. A SSH connection happens through 7 main steps:    
+**NTS and TLS Security**  
+A large portion of this project is its Network Time Security (NTS) capabilities. NTS is the protocol that allows the clients of our server to be sure the NTP signal they are receiving is both accurate, and from the device it should be. The additional security of NTS is broken down into two major parts: the TLS handshake, also called NTS-KE, and NTS for NTP [8915]. 
+	The first portion of this process is the Transport Layer Security (TLS) handshake. It’s the protocol that establishes an initial connection between a server and client and sets the ground rules for their interaction in future communications. The version of TLS we implemented is specified as TLS 1.3. The process is as follows [RFC 9846]: 
 
 
-**1. Connection establishment**  
-The client establishes a TCP connection with the server using the 3-way TCP handshake on port 22.   
+### NTS-KE:
+**Step 1**: The client connects to the server via, commonly via TCP, and initiates first contact. TCP is a transfer protocol that prioritizes accuracy of transmitted data over speed, and is the counterpart to UDP. The TCP three way handshake occurs with the client sending a SYN, the server responding with a SYN-ACK to acknowledge the signal, and the server finally responding with an ACK to acknowledge its acknowledgement. At this point the server and client have established a connection but the connection is not yet secured by TLS. [RFC 9846]  
 
-**2. Version Negotiation**  
-The server sends a list of supported versions to the client, and the client selects from that list the version it wants to use for the rest of the communications.   
+**Step 2**: The client will begin TLS by sending the server a ClientHello message. This message contains multiple fields that communicate information to the server. The breakdown is as follows:  
 
-**3. Algorithm Negotiation**  
-There are many algorithms that SSH uses to authenticate communication. Some of their functionalities are: generating session keys, data encryption, digital signature authentication, and data integrity protection. There are multiple algorithms that do each of these things and the client and server agree on which ones to use.   
+       ProtocolVersion legacy_version = 0x0303;    /* TLS v1.2 */
+       Random random;
+       opaque legacy_session_id<0..32>;
+       CipherSuite cipher_suites<2..2^16-2>;
+       opaque legacy_compression_methods<1..2^8-1>;
+       Extension extensions<7..2^16-1>;
 
-**4. Key Exchange**  
-Using the algorithms decided on in step 3, the server and client device on keys that will be used to establish a channel for encrypted communication. 
+*ProtocolVersion* is hardcoded to 0x0303 as it was a field used in older versions of TLS. In TLS 1.3 the protocol version is actually specified in the Extensions field, however for backwards compatibility the hardcoded 0x0303 is left untouched. 
 
-**5. User Authentication**  
-When wanting to connect, the client sends a request to the server. There are two primary methods of authentication and they are password and key authentication. If password auth is selected, the client gives the server its username and password and the server compares it to a list of verified users and allows or denies the connection accordingly. For key authentication the client sends its username, public key, and public key algorithm to gain access.  
+*Random* is a randomly generated value of 32 bytes. It is used to generate the keying information that will be used to verify the client and server in future communications. 
 
-**6. Session Request**  
-Once authentication succeeds the client sends a session request to the server, requesting a specific kind of service.  
+*Legacy_session* is a 32 byte value that is used when a system is being upgraded to TLS 1.3 from an earlier version.  It allows for backwards compatibility.
 
-**7. Session Interaction**  
-With the request accepted the server and client exchange secure information over the established connection.  
+*Cipher_suites* is a  list of the symmetric cipher options supported by the client, specifically the record protection algorithm (including secret key length) and a hash to be used with HKDF, in descending order of client preference.
 
-Default SSH configuration requires a user password that can be forgotten, lost, and compromised. To further ensure the security of this system we will be implementing SSH Key Authentication. This authenticates both the user and the PC they’re using by requiring both a passphrase, and also the secret key that is stored on the administrator PC. This means that an attacker would require both the admin's password, and the PC used to access it, adding another layer of security. 
-	SSH Key Authentication can be setup on a Debian machine with the following process:  
+*Legacy_compression_methods* is another field that was used in older versions of TLS where compression was used. In TLS 1.3 this field is a single byte, set to 0.
 
-```
-PS: The Process of configuring SSH Key Authorization will be included in the final form of Detailed Design. It will be implemented over winter break
-```
+*Extensions* is the field where most of the client's information is stored. This field includes many subfields that are recommended but not required. The mandatory fields are bolded below. 
 
-SSH provides the method for connecting to the server, it however is not what collects the data we will need to monitor the NTP server’s operations. 
-To best collect and store the information a few additional systems will be used. A python script will be used to collect the data from the server using terminal commands and store that information in a database through SQLite.  
 
-Below is the schema for the database that will be implemented with SQLite:
+       Extension                   TLS 1.3
+    supported_groups         [RFC7919] [RFC9846]  
+    signature_algorithms     [RFC9846]  
+    supported_versions       [RFC9846]  
+    psk_key_exchange_modes   [RFC9846]  
+    key_share                [RFC9846]  
 
-<img src="../figures/capstone_database_schema.svg" alt = "DB Diagram" width="600">
 
-The information that will be inserted into this database will be collected with various commands, whose output the python script will search through to pull what's needed.  
+The client also generates a secret key, and a public key. The public key is included in the ClientHello. 
 
-The commands are as follows:  
+After all of this information is sent the server knows what the client supports and knows its public key.  [RFC 9846]  
 
-_chronyc -n tracking:_   
-	Provides information on individual NTP requests such as source Ip, offset, reference time, delay, and stratum. It will be used by ntp_metrics and ntp_logs tables.   
+**Step 3**: ServerHello is the response the server sends after receiving the ClientHello. It is structurally the same as the ClientHello, including the same primary fields. It ,however, only responds with the extensions needed to secure a connection. The ClientHello sends the server its preferred settings and parameters as a list of options and the server selects among those options. Like the client the server also develops both a secret and a public key. The public key is among the extensions returned to the client. At the end of this step the client and server have shared their secret material and agreed on cryptographic parameters.  [RFC 9846]
 
-_sudo chrony serverstats:_  
-	Displays traffic statistics for the chrony daemon. Shows interactions with clients, and various statistics related to its function as an NTP source for clients.  It will be used by ntp_metrics.  
+**Step 4**: To generate the keys needed to authenticate, TLS uses the HMAC-based Extract-and-Expand Key Derivation Function (HKDF). The function is defined below: 
 
-_chronyc -n sources -v:_  
-	Displays information on the various time sources the NTP server has. Their original location, stratum, and priority. Will be used by ntp_sources.   
+    HKDF-Expand-Label(Secret, Label, Context, Length) =
+             HKDF-Expand(Secret, HkdfLabel, Length)
+    
+    
+    struct {
+            uint16 length = Length;
+            opaque label<7..255> = "tls13 " + Label;
+            opaque context<0..255> = Context;
+        } HkdfLabel;
 
-_chronyc -n sourcestats -v:_  
-	Returns a history of NTP samples per source. Shows drift rate and offset estimation. Will be used by ntp_metrics  
+    Derive-Secret(Secret, Label, Messages) =
+         HKDF-Expand-Label(Secret, Label,
+                           Transcript-Hash(Messages), Hash.length)
 
-_sudo chronyc -n clients_  
-	Holds a list of clients and information about them. Will be used by ntp_clients.  
 
-_sudo nft list ruleset:_  
-	This command lists rules, and live byte counters for network sources. Will be used by firewall_logs.  
+With the keys acquired, the server and client encrypt the remaining steps in the handshake with these parameters. This encryption protects the confidentiality of the rest of the authentication.  [RFC 9846]
 
-_sudo journalctl -u ssh:_  
-	Lists SSH uses on the machine. Contains a list of who remoted into the server and when.  
+**Step 5**: This step is where the server sends its Certificate message. This is done to provide the client with the server’s identity credentials. The client then performs several checks before accepting the server’s identity. The client verifies the server’s, hostname, key usage, and cryptographic validity among others.  [RFC 9846]
 
-_cat /proc/stat:_   
-	Displays CPU usage in the given moment. To get an idea of CPU percentage usage, it needs to be called twice and the difference calculated. Will be used by system_metrics.  
+**Step 6**: The server sends a CertificateVerify message to prove that it controls the private key associated with the present certificate. It does this by sending a signature algorithm, which the server and client agree on via the ClientHello and ServerHello. If the verification from steps 5 and 6 complete, the client has evidence the server possesses the private key and signed the current handshake. [RFC 9846]
 
-_free -m:_  
-	Displays system memory utilization. Will be used by system_metrics.  
+**Step 7**: The server sends a Finished message to the client telling it it possesses the needed secrets and is ready for secure communication.  [RFC 9846]
 
-_cat /sys/class/thermal/thermal_zone0/temp:_  
-	Displays CPU temperature. Will be used by system_metrics.  
+**Step 8**: The client responds with its own Finished message to communicate the same thing. With this the TLS handshake is concluded and the devices are able to communicate securely.  [RFC 9846]
 
-_df -h /:_  
-Shows the total, used, and available disk space. Will be used by system_metrics.  
+**Step 9**: With the handshake completed, the server and client exchange secret application data. The client sends a NTS-KE request. The server processes it and responds with the negotiated parameters and the initial cookies for NTS communications. The purpose of this step is to allow the different devices to communicate with the various applications running on the respective machines. Examples of such applications are: Web Browsing (HTTPS), APIs and Mobile Apps, Email, Messaging, and Database connections. Of course, for the NTP server, none of these applications will be used.  [RFC 9846]
 
-```
-PS: The script that will be used to implement and add data to the databse in under development and will be present in the final submission of detailed design.
-```
+This communication took place over TCP port 4460, however once the NTS-KE is complete, that connection ends and the NTP communications happen over UDP port 123. This is because the TCP and the TLS tunnel add much overhead that slows down the rate the devices can communicate. UDP requires much less overhead as it avoids retransmission and ordered-delivery behavior that can introduce variability in timing. [RFC 8915][RFC 5905]  
 
-With the database implemented, the admin has access to any information they may need to monitor the function of the server. The tables themselves can be accessed through various SQL queries that will return tables. For example the query:  
+The process is displayed in the diagram below: 
 
-```
-Select * from ntp_logs
-where src_ip = '192.168.0.1'
-```
+<img src="../figures/TLS_Session_Diagram.svg" alt = "TLS Diagram" width="800">
 
-This would return a table that shows every time the computer at  ip 192.168.0.1 communicated with the NTP server.  
-	While this method is completely functional and would showcase all the necessary information to an admin familiar with SQL, a more streamlined method will be implemented using Streamlit.  
-	Streamlit is the open-source data app framework that turns data into interactive apps and dashboards, written in python. It would allow the user to see charts and graphs that represent server function without needing to know SQL or interpret rows of numbers. Streamlit will run on the admin’s computer to limit memory usage on the server. The admin can connect to the server using SSH as described in Client Communication, and retrieve a copy of the entire server database. Streamlit will then turn that information into easy-to-read charts and graphs.  
-	To retrieve the database data from the server without risking security SSH protocol SCP will be utilized. SCP stands for Secure Copy Protocol and is a method to securely transfer files between a server and remote client over an SSH connection. This will allow us to transfer files without needing to open up additional ports and create more potential vulnerabilities. 
-	The process of retrieving database copies from the server is as follows:  
-	**Step 1:** Create a copy of the database. SQLite has the built-in command “.backup” that safely copies a live database into a new file.  
-	
-```
-sqlite3 ntp_databse.db
-.backup 'ntp_database_backup.db' #create a copy of ntp_database.db called ntp_database_backup
-```
-**Step 2:** Then from the admin’s computer:  
-```
-scp username@server_ip:/path/to/database/backup
-```
-This command will use SCP to transmit the database backup to the admin’s PC. This process can be automated using cron and with an admin PC that maintains a connection.   
-**Step 3:** Then using a Streamlit script written in python, that information will be displayed as a web display. 
-```
-import sqlite3            #used to interact directly with SQLite databases
-from pathlib import Path  #allows the use of file paths
-import streamlit 
 
-DB_PATH = Path(__file__).parent / "ntp_database_backup.db"
+### NTS for NTP:
 
-streamlit.set_page_config(
-    page_title="NTP Server Monitor",
-    layout="wide"
-)
 
-streamlit.title("NTP Server Monitoring Dashboard")
+**Step 1**: The client creates a standard NTPv4 packet with the NTS extension fields determined in the NTS-KE section appended onto it. The structure of the packet is defined below 
 
-# This is a mockup showing a very barebones example. The actual script and dashboard is under development and will be present after winter break. 
+| ~~ NTPv4 Packet Structure ~~      |
+|------------------------------|
+| NTPv4 Header                 |
+|Unique Identifier             | 
+| NTS Cookie                   |
+| Cookie Placeholders          |
+| NTS Authenticator            | 
+
+
+The NTPv4 Header contains the bulk of the NTP info and will be further discussed later. The *Unique Identifier* is a random value of at least 32 bytes. This random value is how each request is differentiated from others. The *NTS Cookie* was received in the NTS-KE section and is used to tell the server how to interpret the authentication tags, it does not act as the authenticator itself. The cookie is consumed after use. The *NTS cookie placeholder* is where the client can tell the server how many cookies it wants in return to then use in future communications. The *NTS authenticator* is the information that confirms to the server that the client is an authorized recipient. [RFC 8915]
+
+**Step 2**: This is when the client authenticates the NTP request. It uses Authenticated Encryption with Associated Data (AEAD) to protect the packet. The formula is described below: [RFC 8915]
+
+```math
+C = \mathrm{AEAD\_Encrypt}(K, N, P, A)
 ```
 
-### Analysis of other Monitoring options:
+$K$ = The Client-to-Server Key.   
+$N$ = The Nonce Required by the algorithm. It means "number-used-once" and is used to distinguish individual uses of the function.  
+$P$ = The only Value that gets encrypted. All other fields are authenticated, but not encrypted. This field can be left empty.  
+$A$ = The NTP Header and Extension Fields.  
+$C$ = The Authenticated Encryption Output.  
 
-| Method                      | Pros                                                                                                                                                | Cons                                                                                                                                                                                                                                                                                     |
-|-----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Streamlit and SQLite**        | Highly customizable interface and GUI. Allows for Automatic updates. Limited resources required by the server because of how light the software is. | More complicated setup and configuration. Requires knowledge of Python, and SQL. This method also will need to write to disk more frequently, increasing the speed that the disk decays.                                                                                                 |
-| **Prometheus and Grafana**     | Simple and well designed displays and GUIs. Automatically scrapes the server for information for continually updating live displays.                |  This method is heavily resource intensive and risks taking resources from the NTP functionality of the system.                                                                                                     |
-| **No GUI software** (Linux Commands Only) | No additional vulnerability, resources used, or softwares added and configured.                                                                     | No visual representation of data, all information has to be gleaned from logs and text files. No automatic updates, the commands have to be manually run every time the admin wants to see the status of the system. Also requires a higher level of system knowledge and understanding. |
+**Step 3**: The client transmits the packet over UDP port 123. The reason UDP is used over TCP was specified above. [RFC 5905]
 
+**Step 4**: The server receives the NTP request. This is the most important stage in the Client Communication Subsystem and happens in 4 stages: 
+		*4.1* - The server captures the time T2 that the packet arrived at its network interface. It captures this time before doing any analysis on the received packet.  
+		*4.2* - The server parses the NTP packet and verifies that it possesses all the required fields that satisfy both NTP and NTS protocols. If the packet is malformed it will reject it.  
+		*4.3* - Recover NTS credentials. The server will extract the cookie from the request, retrieve all necessary keys from it. This allows the server to know how to respond with the client without it needing to have a record of all past interactions.  
+		*4.4* - Verify the NTS authenticator. With the Client-to-Server (C2S) key and AEAD algorithm extracted from the cookie the server will verify the NTS authenticator sent with the request. If it succeeds, the packet will be accepted as an NTP request.[RFC 8915]  
+
+**Step 5**: The server will construct an NTP response. The server will use the current synchronized time provided by the Clock Synchronization Subsystem. Four total timestamps are needed to perform the synchronization. 
+
+$T_1$ = The time the client originally sent the request  
+$T_2$ = The time the server initially received said request  
+$T_3$ = The time the server sends its response  
+$T_4$ = the time the client receives the response from the server  
+
+
+It creates an NTP response containing[https://www.ntp.org/reflib/brief/flow/flow.pdf]:  
+
+
+| Bits | Field Name | Description (in an S2C Packet) |
+| :--- | :--- | :--- |
+| 0–1 | **LI** (Leap Indicator) | Warns of a coming leap second (A +1s or -1s skip in system time). |
+| 2–4 | **VN** (Version Number) | NTP protocol version (typically 4 for NTPv4) |
+| 5–7 | **Mode** | Association mode. Set to "Server" for an S2C response. |
+| 8–15 | **Stratum** | Distance from the reference clock (1 = primary reference, 2–15 = secondary) |
+| 16–23 | **Poll** | Signed integer representing the max interval between messages in $log_2$ seconds. |
+| 24–31 | **Precision** | Signed integer representing the precision of the server's system clck in $log_2$ seconds. |
+| 32–63 | **Root Delay** | 32-bit signed fixed-point number indicating total round-trip delay to the primary reference clock (in seconds). |
+| 64–95 | **Root Dispersion** | 32-bit unsigned fixed-point number indicating max error relative to the primary reference clock (in seconds). |
+| 96–127 | **Reference ID** | Identifies the server's clock source). |
+| 128–191 | **Reference Timestamp** | 64-bit timestamp of when the server's system clock was last set or corrected. |
+| 192–255 | **Origin Timestamp** $(T_1)$ | 64-bit timestamp copied directly from the client's **Transmit Timestamp** ($T_1$) when the request was sent. |
+| 256–319 | **Receive Timestamp** $(T_2)$ | 64-bit timestamp of when the client's request arrived at the server. |
+| 320–383 | **Transmit Timestamp** $(T_3)$ | 64-bit timestamp of when this S2C reply departed the server. |
+
+
+$T_3$ is a challenge due to the fact that a lot of cryptographic processing happens after it is captured. To best counter this, $T_3$ needs to be captured as one of the last things added to the packet to have the least possible amount of steps after it, before transmission. [RFC 5905]
+
+**Step 6**: The server generates replacement cookies according to the amount specified in the clients original request. [RFC 8915]
+
+**Step 7**: The server authenticates and transmits its response. It follows the same AEAD algorithm agreed upon previously, and formats the packet in the same structure as step 2. However, instead of the C2S key, it uses the Server-to-Client (S2C) key instead. Once the packet has been authenticated it transmits it over UDP port 123. [RFC 8915]
+
+**Step 8**: The client receives the response and immediately calculates $T_4$. It then follows the same verification process as step 4, this time retrieving and storing the returned cookies for future use. Once the packet has been accepted, it uses the 4 timestamps to calculate the clock offset and trip delay. 
+
+It will then calculate the offset ($\theta$) and the round trip delay ($\delta$) with the following formulas
+
+
+Offset:  
+
+$$
+\boxed{\theta = \frac{(T_2 - T_1) + (T_3 - T_4)}{2}}
+$$
+
+Round Trip Delay:  
+
+$$
+\boxed{\delta = (T_4 - T_1) - (T_3 - T_2)}
+$$
+
+With the calculations complete and the timestamps acquired, the client is able to update its local clock according to any processes and algorithms it chooses. [RFC 8915]
+
+
+
+This process continues repeatedly every time the client wants its clock updated.  
+
+
+The below diagram showcases this process: 
+
+<img src="../figures/NTP_Request.svg" alt = "NTP Diagram" width="600">
+
+
+### Notes For the Grader: 
+
+Specific steps for configuring Chrony to operate in the ways specified previously are not yet included in this document. Setup and config steps are coming, and will be implemented by the start of Captsone 2. Due to the nature of this subsystem in leu of a operational flowchart that showcases decision making, I went with two sequence charts that show the processes at play. I considered this fitting because there isnt much decision making to be made, however if you'd rather me include somehting other than them, let me know and I will. 
+
+Mechanical models, electrical schematics, and PCB layouts are not applicable to this subsystem.
+
+
+## References
+
+All sources that have contributed to the detailed design and are not considered common knowledge should be duly cited, incorporating multiple references.
+
+Chrony Documentation
+NFTables documentation
+RFC 9846 — The Transport Layer Security (TLS) Protocol Version 1.3  
+RFC 8915 — Network Time Security for the Network Time Protocol   
+RFC 5905 — Network Time Protocol Version 4  
+NTP chart pdf
 
 
 ## References
