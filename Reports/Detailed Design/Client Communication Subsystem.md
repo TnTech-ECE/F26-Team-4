@@ -58,6 +58,8 @@ This subsystem interfaces directly with the Clock Synchronization (CS) subsystem
 |-----------|---------------------------------------------------------------------|-------------------------------------------------------------|------|
 | Chrony   | Handle NTS authenticated NTP communications.                         | [https://www.openssh.org/](https://chrony-project.org/)     | $0   |
 
+The only software this subsystem requires in Chrony. 
+
 ## Analysis
 
 **NTS and TLS Security**  
@@ -138,8 +140,6 @@ This communication took place over TCP port 4460, however once the NTS-KE is com
 The process is displayed in the diagram below: 
 
 <img src="../figures/TLS_Session_Diagram.svg" alt = "TLS Diagram" width="800">
-
-
 
 
 ### NTS for NTP:
@@ -241,11 +241,18 @@ The below diagram showcases this process:
 <img src="../figures/NTP_Request.svg" alt = "NTP Diagram" width="600">
 
 
+### PSA For Grader: 
+
+Specific steps for configuring Chrony to operate in the ways specified previously are not yet included in this document. Setup and config steps are coming, and will be implemented by the start of Captsone 2. 
+
+
 ## References
 
 All sources that have contributed to the detailed design and are not considered common knowledge should be duly cited, incorporating multiple references.
 
-**List all constraints that NTS follows**  
+Chrony Documentation
+NFTables documentation
 RFC 9846 — The Transport Layer Security (TLS) Protocol Version 1.3  
 RFC 8915 — Network Time Security for the Network Time Protocol   
 RFC 5905 — Network Time Protocol Version 4  
+NTP chart pdf
