@@ -151,7 +151,7 @@ The final product should look like this, with the NEO-M8T underneath:
 | Shall be within the Raspberry Pi ecosystem and have a standard 40-pin GPIO layout | Satisfied | The Raspberry Pi 3 Model B provides a standard 40-pin GPIO header, allowing direct integration with the Waveshare NEO-M8T GNSS HAT and external hardware. |
 | Shall be able to run Raspberry Pi OS Lite | Satisfied | The Raspberry Pi 3 Model B supports Raspberry Pi OS Lite, providing the operating environment necessary to host the Network Time Server software. |
 | Shall be able to process UART, serial communication, and PPS | Satisfied | The Raspberry Pi provides hardware UART functionality through GPIO 14 and GPIO 15. Its GPIO interface also supports external interrupt detection for receiving PPS signals. |
-| Shall be relatively inexpensive | Satisfied | The Raspberry Pi 3 Model B costs approximately $35, while the prototyping board costs $3.79, resulting in an estimated hardware cost of $38.79, excluding additional peripherals. |
+| Shall be relatively inexpensive | Satisfied | The Raspberry Pi 3 Model B costs approximately $35, while the prototyping board costs $3.79, and the SD Card costs 24.95$, resulting in an estimated hardware cost of $63.74, excluding additional peripherals. |
 | Shall support the required processing and communication workload | Expected to be satisfied | The Raspberry Pi 3 Model B provides a quad-core processor and sufficient resources to operate the proposed time synchronization and network services. Final performance will require system-level testing. |
 
 
