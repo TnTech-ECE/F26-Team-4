@@ -13,12 +13,6 @@ Incoming NTP data from upstream servers will be verified by the subsystem and th
 
 ## Specifications and Constraints
 
-This section should provide a list of constraints applicable to the subsystem, along with the rationale behind these limitations. For instance, constraints can stem from physics-based limitations or requirements, subsystem prerequisites, standards, ethical considerations, or socio-economic factors.
-
-The team should set specifications for each subsystem. These specifications may require modifications, which must be authorized by the team. It could be necessary to impose additional constraints as further information becomes available.
-
-Every subsystem must incorporate at least one constraint stemming from standards, ethics, or socio-economic factors.  
-
 DS01 - The device shall allow remote encrypted access through SSH.  
 This is to provide secure administrator access with minimal vulnerabilities.  
 
@@ -51,8 +45,6 @@ For monitoring the systems functions we will have a few systems in place. We wil
 
 
 ## Interface with Other Subsystems
-
-Provide detailed information about the inputs, outputs, and data transferred to other subsystems. Ensure specificity and thoroughness, clarifying the method of communication and the nature of the data transmitted.  
 
 **Inputs:**  
 | Input                                         | Source                          | Purpose                        |
@@ -100,7 +92,7 @@ For all systems like this administrators need to be able to see what is happenin
 	To achieve this, we will make use of SSH (Secure Shell). It is a network protocol that creates an encrypted connection between a client (Administrator PC) and server (NTP Server). The NTP server will run an SSH server, allowing an authenticated client to connect and run commands on the server remotely. This SSH server will allow connections on TCP port 22 and will run completely independently on the NTP Server and its functionality[RFC 4251].   
 	To connect to a server machine, the client can run:  
   ```
-	Ssh admin@192.168.0.1 (example IP)
+	ssh admin@192.168.0.1 (example IP)
 ```
 Which will open up a terminal on the server and allow the administrator to run commands that operate on the server's system and not the clients. The results of these commands are securely transmitted back to the client over port 22. A SSH connection happens through 7 main steps[SSH Steps]:    
 
@@ -196,12 +188,12 @@ This would return a table that shows every time the computer at  ip 192.168.0.1 
 	**Step 1:** Create a copy of the database. SQLite has the built-in command “.backup” that safely copies a live database into a new file.  
 	
 ```
-sqlite3 ntp_databse.db
+sqlite3 ntp_database.db
 .backup 'ntp_database_backup.db' #create a copy of ntp_database.db called ntp_database_backup
 ```
 **Step 2:** Then from the admin’s computer:  
 ```
-scp username@server_ip:/path/to/database/backup
+scp username@server_ip:/path/to/database/backup /path/to/local/directory/
 ```
 This command will use SCP to transmit the database backup to the admin’s PC. This process can be automated using cron and with an admin PC that maintains a connection.   
 **Step 3:** Then using a Streamlit script written in python, that information will be displayed as a web display. 
@@ -234,21 +226,19 @@ streamlit.title("NTP Server Monitoring Dashboard")
 
 ## References
 
-All sources that have contributed to the detailed design and are not considered common knowledge should be duly cited, incorporating multiple references.  
-
 [Chrony]“Chrony – Introduction,” chrony-project.org. https://chrony-project.org/ (accessed Dec. 03, 2026).  
 
 [Nftables]“Nftables - ArchWiki,” wiki.archlinux.org. https://wiki.archlinux.org/title/nftables (accessed Dec. 03, 2026).  
 
 [RFC 4251]“Hjp: Doc: RFC 4251: The Secure Shell (SSH) Protocol Architecture,” www.hjp.at. https://www.hjp.at/doc/rfc/rfc4251.html (accessed Dec. 03, 2026).
 
-[SHH Steps]G. P. Yuanyuan Feng, “What Is SSH? How Does SSH Work? - Huawei,” info.support.huawei.com, July 22, 2021. https://info.support.huawei.com/info-finder/encyclopedia/en/SSH.html (accessed Dec. 03, 2026).   
+[SSH Steps]G. P. Yuanyuan Feng, “What Is SSH? How Does SSH Work? - Huawei,” info.support.huawei.com, July 22, 2021. https://info.support.huawei.com/info-finder/encyclopedia/en/SSH.html (accessed Dec. 03, 2026).   
 
-[Linix Commands]Burr Sutter and Bob Reselman, “Linux Commands Cheat Sheet,” Red Hat Developer, Sept. 06, 2022. https://developers.redhat.com/cheat-sheets/linux-commands-cheat-sheet (accessed Dec. 03, 2026).  
+[Linux Commands]Burr Sutter and Bob Reselman, “Linux Commands Cheat Sheet,” Red Hat Developer, Sept. 06, 2022. https://developers.redhat.com/cheat-sheets/linux-commands-cheat-sheet (accessed Dec. 03, 2026). 
 
 [nftables commands]“Quick Reference-Nftables in 10 Minutes - Nftables Wiki,” wiki.nftables.org. https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes (accessed Dec. 03, 2026).  
 
-[SHH Key Auth]T. Ylonen and C. Lonvick, “The Secure Shell (SSH) Authentication Protocol,” www.rfc-editor.org, Jan. 2006, doi: 10.17487/RFC4252.  
+[SSH Key Auth]T. Ylonen and C. Lonvick, “The Secure Shell (SSH) Authentication Protocol,” www.rfc-editor.org, Jan. 2006, doi: 10.17487/RFC4252.  
 
 [SQLite]SQLite, “SQLite Documentation,” Sqlite.org, 2019. https://www.sqlite.org/docs.html (accessed Dec. 03, 2026).  
 
