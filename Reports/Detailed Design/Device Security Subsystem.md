@@ -68,14 +68,12 @@ Database file copies using SCP over TCP port 22.
 
 ## BOM
 
-Provide a comprehensive list of all necessary components along with their prices and the total cost of the subsystem. This information should be presented in a tabular format, complete with the manufacturer, part number, distributor, distributor part number, quantity, price, and purchasing website URL. If the component is included in your schematic diagram, ensure inclusion of the component name on the BOM (i.e R1, C45, U4).
-
 As this is a software focused subsystem, all materials listed will be software.
  
 | Software  | Function                                                            | Source                                                      | Cost |
 |-----------|---------------------------------------------------------------------|-------------------------------------------------------------|------|
 | OpenSSH   | Secure remote access and file transfer                              | https://www.openssh.org/                                    | $0   |
-| NFTables  | Traffic filtering and firewall                                      | https://wiki.nftables.org/wiki-nftables/index.php/Main_Page| $0   |
+| NFTables  | Traffic filtering and firewall                                      | https://wiki.nftables.org/wiki-nftables/index.php/Main_Page | $0   |
 | Fail2Ban  | Intrusion Prevention                                                | https://github.com/fail2ban/fail2ban                        | $0   |
 | Python3   | Data collection, database initialization, and dashboard programming | https://www.python.org/downloads/                           | $0   |
 | SQLite    | Information storage database                                        | https://www.sqlite.org/                                     | $0   |
@@ -89,12 +87,12 @@ All of the above softwares are free and open source.
 
 ### Monitoring:  
 For all systems like this administrators need to be able to see what is happening at any given time. However, this needs to be handled in a way that ensures the security of the device and also does not inhibit general functionality.   
-	To achieve this, we will make use of SSH (Secure Shell). It is a network protocol that creates an encrypted connection between a client (Administrator PC) and server (NTP Server). The NTP server will run an SSH server, allowing an authenticated client to connect and run commands on the server remotely. This SSH server will allow connections on TCP port 22 and will run completely independently on the NTP Server and its functionality.   
+	To achieve this, we will make use of SSH (Secure Shell). It is a network protocol that creates an encrypted connection between a client (Administrator PC) and server (NTP Server). The NTP server will run an SSH server, allowing an authenticated client to connect and run commands on the server remotely. This SSH server will allow connections on TCP port 22 and will run completely independently on the NTP Server and its functionality[RFC 4251].   
 	To connect to a server machine, the client can run:  
   ```
 	Ssh admin@192.168.0.1 (example IP)
 ```
-Which will open up a terminal on the server and allow the administrator to run commands that operate on the server's system and not the clients. The results of these commands are securely transmitted back to the client over port 22. A SSH connection happens through 7 main steps:    
+Which will open up a terminal on the server and allow the administrator to run commands that operate on the server's system and not the clients. The results of these commands are securely transmitted back to the client over port 22. A SSH connection happens through 7 main steps[SSH Steps]:    
 
 
 **1. Connection establishment**  
@@ -118,7 +116,7 @@ Once authentication succeeds the client sends a session request to the server, r
 **7. Session Interaction**  
 With the request accepted the server and client exchange secure information over the established connection.  
 
-Default SSH configuration requires a user password that can be forgotten, lost, and compromised. To further ensure the security of this system we will be implementing SSH Key Authentication. This authenticates both the user and the PC they’re using by requiring both a passphrase, and also the secret key that is stored on the administrator PC. This means that an attacker would require both the admin's password, and the PC used to access it, adding another layer of security. 
+Default SSH configuration requires a user password that can be forgotten, lost, and compromised. To further ensure the security of this system we will be implementing SSH Key Authentication. This authenticates both the user and the PC they’re using by requiring both a passphrase, and also the secret key that is stored on the administrator PC[SSH Key Auth]. This means that an attacker would require both the admin's password, and the PC used to access it, adding another layer of security. 
 	SSH Key Authentication can be setup on a Debian machine with the following process:  
 
 ```
@@ -126,7 +124,7 @@ PS: The Process of configuring SSH Key Authorization will be included in the fin
 ```
 
 SSH provides the method for connecting to the server, it however is not what collects the data we will need to monitor the NTP server’s operations. 
-To best collect and store the information a few additional systems will be used. A python script will be used to collect the data from the server using terminal commands and store that information in a database through SQLite.  
+To best collect and store the information a few additional systems will be used. A Python script will be used to collect the data from the server using terminal commands and store that information in a database through SQLite.  
 
 Below is the schema for the database that will be implemented with SQLite:
 
@@ -134,7 +132,7 @@ Below is the schema for the database that will be implemented with SQLite:
 
 The information that will be inserted into this database will be collected with various commands, whose output the python script will search through to pull what's needed.  
 
-The commands are as follows:  
+The commands are as follows [Linux Commands][Nftables commands]:  
 
 _chronyc -n tracking:_   
 	Provides information on individual NTP requests such as source Ip, offset, reference time, delay, and stratum. It will be used by ntp_metrics and ntp_logs tables.   
@@ -182,8 +180,8 @@ where src_ip = '192.168.0.1'
 
 This would return a table that shows every time the computer at  ip 192.168.0.1 communicated with the NTP server.  
 	While this method is completely functional and would showcase all the necessary information to an admin familiar with SQL, a more streamlined method will be implemented using Streamlit.  
-	Streamlit is the open-source data app framework that turns data into interactive apps and dashboards, written in python. It would allow the user to see charts and graphs that represent server function without needing to know SQL or interpret rows of numbers. Streamlit will run on the admin’s computer to limit memory usage on the server. The admin can connect to the server using SSH as described in Client Communication, and retrieve a copy of the entire server database. Streamlit will then turn that information into easy-to-read charts and graphs.  
-	To retrieve the database data from the server without risking security SSH protocol SCP will be utilized. SCP stands for Secure Copy Protocol and is a method to securely transfer files between a server and remote client over an SSH connection. This will allow us to transfer files without needing to open up additional ports and create more potential vulnerabilities. 
+	Streamlit is the open-source data app framework that turns data into interactive apps and dashboards, written in python[Streamlit]. It would allow the user to see charts and graphs that represent server function without needing to know SQL or interpret rows of numbers. Streamlit will run on the admin’s computer to limit memory usage on the server. The admin can connect to the server using SSH, and retrieve a copy of the entire server database. Streamlit will then turn that information into easy-to-read charts and graphs.  
+	To retrieve the database data from the server without risking security SSH protocol SCP will be utilized. SCP stands for Secure Copy Protocol and is a method to securely transfer files between a server and remote client over an SSH connection[SCP]. This will allow us to transfer files without needing to open up additional ports and create more potential vulnerabilities. 
 	The process of retrieving database copies from the server is as follows:  
 	**Step 1:** Create a copy of the database. SQLite has the built-in command “.backup” that safely copies a live database into a new file.  
 	
@@ -218,8 +216,8 @@ streamlit.title("NTP Server Monitoring Dashboard")
 
 | Method                      | Pros                                                                                                                                                | Cons                                                                                                                                                                                                                                                                                     |
 |-----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Streamlit and SQLite**        | Highly customizable interface and GUI. Allows for Automatic updates. Limited resources required by the server because of how light the software is. | More complicated setup and configuration. Requires knowledge of Python, and SQL. This method also will need to write to disk more frequently, increasing the speed that the disk decays.                                                                                                 |
-| **Prometheus and Grafana**     | Simple and well designed displays and GUIs. Automatically scrapes the server for information for continually updating live displays.                |  This method is heavily resource intensive and risks taking resources from the NTP functionality of the system.                                                                                                     |
+| **Streamlit[Streamlit] and SQLite[SQLite]**        | Highly customizable interface and GUI. Allows for Automatic updates. Limited resources required by the server because of how light the software is. | More complicated setup and configuration. Requires knowledge of Python, and SQL. This method also will need to write to disk more frequently, increasing the speed that the disk decays.                                                                                                 |
+| **Prometheus[Prometheus] and Grafana[Grafana]**     | Simple and well designed displays and GUIs. Automatically scrapes the server for information for continually updating live displays.                |  This method is heavily resource intensive and risks taking resources from the NTP functionality of the system.                                                                                                     |
 | **No GUI software** (Linux Commands Only) | No additional vulnerability, resources used, or softwares added and configured.                                                                     | No visual representation of data, all information has to be gleaned from logs and text files. No automatic updates, the commands have to be manually run every time the admin wants to see the status of the system. Also requires a higher level of system knowledge and understanding. |
 
 
@@ -248,5 +246,7 @@ All sources that have contributed to the detailed design and are not considered 
 
 [Prometheus]Grafana Labs, “Query Metrics With Prometheus,” Grafana Labs. https://grafana.com/docs/grafana-cloud/ai-tools/mcp-servers/oss-mcp/guides/query-metrics-with-prometheus/ (accessed Dec. 03, 2026).  
 
-[Grafana]Grafana Labs, “Introduction,” Grafana documentation. https://grafana.com/docs/grafana/latest/fundamentals/ (accessed Dec. 03, 2026).   
+[Grafana]Grafana Labs, “Introduction,” Grafana documentation. https://grafana.com/docs/grafana/latest/fundamentals/ (accessed Dec. 03, 2026).  
+
+[SCP]“Scp(1) - Linux Manual Page,” Man7.org, 2025. https://man7.org/linux/man-pages/man1/scp.1.html (accessed Dec. 03, 2026).  
 
