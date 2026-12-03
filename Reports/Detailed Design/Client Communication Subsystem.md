@@ -52,6 +52,12 @@ CCO5, CCO6, CC07, and CCO8 will be satisfied by the use of Chrony, and its confi
 
 This subsystem interfaces directly with the Clock Synchronization (CS) subsystem. CS determines the system time using the GPS and various time sources that is then transmitted to clients through this Client Communication (CC) subsystem. Additionally CC interfaces with the Device Security subsystem through its firewall. Device Security employs NFTables, a secure firewall, to lock down unnecessary ports. CC uses ports 4460 and 123 both inbound and outbound, and as such, NFTables will not restrict traffic on these ports.  
 
+## BOM
+
+| Software  | Function                                                            | Source                                                      | Cost |
+|-----------|---------------------------------------------------------------------|-------------------------------------------------------------|------|
+| Chrony   | Handle NTS authenticated NTP communications.                         | [https://www.openssh.org/](https://chrony-project.org/)     | $0   |
+
 ## Analysis
 
 **NTS and TLS Security**  
