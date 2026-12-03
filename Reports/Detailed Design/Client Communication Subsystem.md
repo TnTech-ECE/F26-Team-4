@@ -3,7 +3,7 @@
 
 ## Function of the Subsystem
 
-The client communication subsystem is responsible for the security and delivery of the NTP data to the different devices on the network. It interfaces directly with the Clock Synchronization system to relay the system time dedicated by that system to its clients. Chrony is the software driving all NTP communication and synchronization. It allows the communications to be secured by NTS protocols. 
+The client communication subsystem is responsible for the security and delivery of the Network Time Protocol (NTP) data to the different devices on the network. It interfaces directly with the Clock Synchronization system to relay the system time dedicated by that system to its clients. Chrony is the software driving all NTP communication and synchronization. It allows the communications to be secured by Network Time Security (NTS) protocols. 
 
 Upon startup the subsystem will receive the system time, as dictated by the Clock Synchronization subsystem. Before any NTP data will be transferred all clients must be authorized. To do this NTS uses the TLS handshake. This handshake takes place by the client initially reaching out to the server to ask for permission to communicate. Once accepted the client and server will negotiate credentials to be used during future communications. Once established the server will give the client cookies that act as proof of identity, the handshake concludes, and does not need to be repeated as long as the devices stay online. 
 
@@ -16,19 +16,16 @@ The client will validate the response, and then calculate its exact offset from 
 
 ## Specifications and Constraints
 
-This section should provide a list of constraints applicable to the subsystem, along with the rationale behind these limitations. For instance, constraints can stem from physics-based limitations or requirements, subsystem prerequisites, standards, ethical considerations, or socio-economic factors.
+CC01 - The subsystem shall authenticate all necessary Server-to-Client transmissions.   
+This is to satisfy the project requirement of having an NTS authenticated NTP server.   
 
-The team should set specifications for each subsystem. These specifications may require modifications, which must be authorized by the team. It could be necessary to impose additional constraints as further information becomes available.
-
-Every subsystem must incorporate at least one constraint stemming from standards, ethics, or socio-economic factors.  
-
-CC01 - The subsystem shall authenticate all necessary Server-to-Client transmissions.  
-
-CC02 - The subsystem shall use UDP port 123 and TCP port 4460 by default.  
+CC02 - The subsystem shall use UDP port 123 and TCP port 4460 by default.
+These are the default ports for NTP and NTS operations. 
 
 CC03 - Network communication shall be subject to the Device Security Subsystem's firewall configuration.  
 
 CC04 - NTP communication shall operate over any IPv4 compatible interface, without requiring a particular medium.  
+IPv4 is supported by a large portion of network capable devices, and it's use will allow for the most compatibility with clients.
 
 CC05 - The Subsystem shall conform to TLS 1.3 protocols defined in RFC 9846.   
 
@@ -36,11 +33,10 @@ CC06 - The Subsystem shall conform to NTPv4 protocols defined in RFC 5905.
 
 CC07 - The Subsystem shall conform to NTS protocols defined in RFC 8915.  
 
-CC08 - The Software employed shall be free and open source.
+CC08 - The Software employed shall be free and open source. 
+This is to make the construction of this system accessible and allow maximum customization for any user who may choose to undergo this project. 
 
 ## Overview of Proposed Solution
-
-Describe the solution and how it will fulfill the specifications and constraints of this subsystem.  
 
 CC01 will be satisfied through the use of NTS for NTP transmission. NTS (Network Time Security) is a protocol designed to add security functionality to NTP (Network Time Protocol) operations. NTS uses authentication and encryption throughout its communications to ensure transmissions are accurate and from the expected source.   
 
@@ -51,7 +47,6 @@ CC03 will be satisfied by the use of NFTables, a lightweight firewall, to inspec
 CCO4 will be satisfied by conforming to IPv4 standards. This will allow NTP server to communicate over many mediums, such as Ethernet, Fiber Optic Cable, and even WiFi. However we will only be using ethernet in this design.   
 
 CCO5, CCO6, CC07, and CCO8 will be satisfied by the use of Chrony, and its configurations.   
-
 
 ## Interface with Other Subsystems
 
