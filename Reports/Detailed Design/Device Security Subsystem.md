@@ -229,13 +229,24 @@ streamlit.title("NTP Server Monitoring Dashboard")
 All sources that have contributed to the detailed design and are not considered common knowledge should be duly cited, incorporating multiple references.  
 
 [Chrony]“Chrony – Introduction,” chrony-project.org. https://chrony-project.org/ (accessed Dec. 03, 2026).  
+
 [Nftables]“Nftables - ArchWiki,” wiki.archlinux.org. https://wiki.archlinux.org/title/nftables (accessed Dec. 03, 2026).  
+
 [RFC 4251]“Hjp: Doc: RFC 4251: The Secure Shell (SSH) Protocol Architecture,” www.hjp.at. https://www.hjp.at/doc/rfc/rfc4251.html (accessed Dec. 03, 2026).
-[SHH Steps]G. P. Yuanyuan Feng, “What Is SSH? How Does SSH Work? - Huawei,” info.support.huawei.com, July 22, 2021. https://info.support.huawei.com/info-finder/encyclopedia/en/SSH.html (accessed Dec. 03, 2026).  
+
+[SHH Steps]G. P. Yuanyuan Feng, “What Is SSH? How Does SSH Work? - Huawei,” info.support.huawei.com, July 22, 2021. https://info.support.huawei.com/info-finder/encyclopedia/en/SSH.html (accessed Dec. 03, 2026).   
+
 [Linix Commands]Burr Sutter and Bob Reselman, “Linux Commands Cheat Sheet,” Red Hat Developer, Sept. 06, 2022. https://developers.redhat.com/cheat-sheets/linux-commands-cheat-sheet (accessed Dec. 03, 2026).  
+
 [nftables commands]“Quick Reference-Nftables in 10 Minutes - Nftables Wiki,” wiki.nftables.org. https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes (accessed Dec. 03, 2026).  
+
 [SHH Key Auth]T. Ylonen and C. Lonvick, “The Secure Shell (SSH) Authentication Protocol,” www.rfc-editor.org, Jan. 2006, doi: 10.17487/RFC4252.  
+
 [SQLite]SQLite, “SQLite Documentation,” Sqlite.org, 2019. https://www.sqlite.org/docs.html (accessed Dec. 03, 2026).  
+
 [Streamlit]Streamlit, “Streamlit Docs,” docs.streamlit.io, 2024. https://docs.streamlit.io/ (accessed Dec. 03, 2026).  
+
 [Prometheus]Grafana Labs, “Query Metrics With Prometheus,” Grafana Labs. https://grafana.com/docs/grafana-cloud/ai-tools/mcp-servers/oss-mcp/guides/query-metrics-with-prometheus/ (accessed Dec. 03, 2026).  
+
 [Grafana]Grafana Labs, “Introduction,” Grafana documentation. https://grafana.com/docs/grafana/latest/fundamentals/ (accessed Dec. 03, 2026).   
+
