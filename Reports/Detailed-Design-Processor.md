@@ -59,9 +59,9 @@ The NEO-M8T connects to the Processor as such:
 As can be seen, the corresponding Rx and Tx, and the pins for PPS emission and reception are directly aligned.
 
 The pins being used are:
-- **GPIO 14 (Physical Pin ?) for UART Tx to the NEO-8MT**
-- **GPIO 15 (Physical Pin ?) for UART Rx from the NEO-8MT**
-- **GPIO 18 (Physical Pin ?) for PPS from the NEO-M8T**
+- **GPIO 14 (Physical Pin 8) for UART Tx to the NEO-8MT**
+- **GPIO 15 (Physical Pin 10) for UART Rx from the NEO-8MT**
+- **GPIO 18 (Physical Pin 12) for PPS from the NEO-M8T**
 
 ### UART Protocol
 The message received in the GPIO 10 pin will be 92 bytes long and will contain UTC Day, Hour, Minute, and Second. Along with error flags to represent possible issues. More detail on UART is available in the GNSS Subsystem. How the system uses the received timestamp will be in the Clock Synch Subsystem.  
