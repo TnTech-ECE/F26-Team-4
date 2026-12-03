@@ -119,7 +119,7 @@ The antenna chosen is the Waveshare GNSS L1+L5 Dual-Frequency Active Antenna.
 ## **Antenna Specifications[5]**:
 - **Operating Voltage: 3 V to 18 V**
 - **Gain: 28 +/- 2 dB**
-- **Noise Figure is less than 2**
+- **Noise Figure \< 2**
 - **SMA Cable**
 - **Capable of receiving multiple Satellite Constellations**
 
