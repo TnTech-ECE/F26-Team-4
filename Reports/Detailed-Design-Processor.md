@@ -22,6 +22,32 @@ We chose the Raspberry Pi 3 Model B due to several factors. Firstly, it has the 
 
 The 8 GB SD card is the minimum and most inexpensive option that can run the PiOS Lite.
 
+### Raspberry Pi 3 Model B Specifications
+
+| Specification | Description |
+|---|---|
+| System-on-Chip (SoC) | Broadcom BCM2837 |
+| CPU | Quad-core 64-bit ARM Cortex-A53 |
+| CPU Clock Speed | 1.2 GHz |
+| GPU | Broadcom VideoCore IV |
+| RAM | 1 GB LPDDR2 |
+| GPIO | 40-pin extended GPIO header |
+| GPIO Logic Voltage | 3.3 V |
+| UART | Hardware UART (TX/RX) |
+| Ethernet | 10/100 Mbps |
+| Wireless Connectivity | 2.4 GHz IEEE 802.11 b/g/n Wi-Fi |
+| Bluetooth | Bluetooth 4.1 and Bluetooth Low Energy |
+| USB | 4 × USB 2.0 ports |
+| Storage | MicroSD card |
+| Video Output | Full-size HDMI |
+| Camera Interface | CSI |
+| Display Interface | DSI |
+| Power Input | 5 V via Micro USB |
+| Recommended Power Supply | 5.1 V, 2.5 A |
+| Dimensions | Approximately 85 × 56 mm |
+| Operating System | Raspberry Pi OS, including Lite |
+
+
 ### **Raspberry Pi Model B: Power Requirements[3]**
 
 - **Needs a 5.1 V Supply**
