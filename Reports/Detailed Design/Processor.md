@@ -148,13 +148,11 @@ The final product should look like this, with the NEO-M8T underneath:
 
 | Constraint | Design Fulfillment | Evidence / Justification |
 |---|---|---|
-| Shall be within the Raspberry Pi ecosystem and have a standard 40-pin GPIO layout | Satisfied | The Raspberry Pi 3 Model B provides a standard 40-pin GPIO header, allowing direct integration with the Waveshare NEO-M8T GNSS HAT and external hardware. |
-| Shall be able to run Raspberry Pi OS Lite | Satisfied | The Raspberry Pi 3 Model B supports Raspberry Pi OS Lite, providing the operating environment necessary to host the Network Time Server software. |
-| Shall be able to process UART, serial communication, and PPS | Satisfied | The Raspberry Pi provides hardware UART functionality through GPIO 14 and GPIO 15. Its GPIO interface also supports external interrupt detection for receiving PPS signals. |
-| Shall be relatively inexpensive | Satisfied | The Raspberry Pi 3 Model B costs approximately $35, while the prototyping board costs $3.79 , and the SD Card cost
-24.95$, resulting in an estimated hardware cost of $63.74, excluding additional peripherals. |
-| Shall support the required processing and communication workload | Expected to be satisfied | The Raspberry Pi 3 Model B provides a quad-core processor and sufficient resources to operate the proposed time synchronization and network services. Final performance will require system-level testing. |
-
+| Shall be within the Raspberry Pi ecosystem and have a standard 40-pin GPIO layout. | Satisfied | The Raspberry Pi 3 Model B provides a standard 40-pin GPIO header, allowing integration with the Waveshare NEO-M8T GNSS HAT and external hardware. |
+| Shall be able to run Raspberry Pi OS Lite. | Satisfied | The Raspberry Pi 3 Model B supports Raspberry Pi OS Lite, providing the operating environment necessary to host the Network Time Server software. |
+| Shall be able to process UART, serial communication, and PPS signals. | Satisfied | The Raspberry Pi provides hardware UART functionality through GPIO pins 14 and 15. Its GPIO interface also supports PPS signal detection through GPIO interrupts. |
+| Shall be relatively inexpensive. | Satisfied | The Raspberry Pi 3 Model B costs approximately $35.00, the prototyping board costs $3.79, and the SD card costs $24.95, resulting in an estimated hardware cost of **$63.74**, excluding additional peripherals. |
+| Shall support the required processing and communication workload. | Expected to be satisfied | The Raspberry Pi 3 Model B provides a quad-core processor and sufficient resources to operate the proposed time synchronization and network services. Final performance will require system-level testing. |
 
 ### **References**       
 [1]A. Negi, “Raspberry Pi 3 B+ Pinout With GPIO Functions, Schematic and Specs in Detail.” https://www.etechnophiles.com/raspberry-pi-3-b-pinout-with-gpio-functions-schematic-and-specs-in-detail/ (accessed Nov. 26, 2026).
