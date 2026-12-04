@@ -260,7 +260,7 @@ The below diagram showcases this process:
 
 ### Notes For the Grader: 
 
-Specific steps for configuring Chrony to operate in the ways specified previously are not yet included in this document. Setup and config steps are coming, and will be implemented by the start of Captsone II. Due to the nature of this subsystem, in lieu of an operational flowchart that showcases decision making, I went with two sequence diagrams that show the processes involved. I considered this fitting because the vast majority of this subsystem is the following of sequences, however if you'd perfer that I include somehting other than them, let me know and I will. 
+Specific steps for configuring Chrony to operate in the ways specified previously are not yet included in this document. Setup and config steps are coming, and will be implemented by the start of Captsone II. Due to the nature of this subsystem, in lieu of an operational flowchart that showcases decision making, I went with two sequence diagrams that show the processes involved. I considered this fitting because the vast majority of this subsystem is the following of sequences, however if you'd perfer that I include something other than them, let me know and I will. 
 
 Mechanical models, electrical schematics, and PCB layouts are not applicable to this subsystem.
 
