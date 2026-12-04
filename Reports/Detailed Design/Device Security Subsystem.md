@@ -48,7 +48,7 @@ For monitoring the systems functions we will have a few systems in place. We wil
 
 
 
-## Interface with Other Subsystems
+## Interfaces
 
 **Inputs:**  
 | Input                                         | Source                          | Purpose                        |
