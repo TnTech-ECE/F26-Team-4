@@ -126,7 +126,7 @@ The antenna chosen is the Waveshare GNSS L1+L5 Dual-Frequency Active Antenna.
 
 ## **Compatibility and Analysis**:
 
-Both antenna and GNSS Module have compatible connectors and specifications and therefore should be able to seamlessly integrate. The only issue is that from the datasheet of the NEO-M8T, is that it would barely be able to power the antenna, however, since we are using an external power supply, we can power the antenna with it.
+Both antenna and GNSS Module have compatible connectors and specifications and therefore should be able to seamlessly integrate. The antenna also will be able to be powered directly from the NEO-M8T, simplifying our power connections.
 
 The GNSS Module is capable of receiving multiple signals from constellations at the same time, has built in detection of spoofing attempts, dedicated stationary modes for increased accuracy, and has configurations specifically to increase timing accuracy[4].
 
