@@ -166,7 +166,7 @@ Installation and Configuration:
 
 Notably, a sophisticated attacker might potentially cause a system slowdown with an attack that forces Fail2Ban to constantly act.  Thus, it's ability to draw on the CPU will be limited via ... (will add more at the recommendation of our advisor)
 
-https://github.com/fail2ban/fail2ban/blob/master/config/jail.conf  
+[Fail2Ban Integration]
 
 **nftables and Fail2Ban**
 Together, these two should offer a robust set of security for this project.
@@ -233,7 +233,7 @@ Below is the schema for the database that will be implemented with SQLite:
 
 The information that will be inserted into this database will be collected with various commands, whose output the python script will search through to pull what's needed.  
 
-The commands are as follows [Linux Commands][Nftables commands]:  
+The commands are as follows [chrony][Linux Commands][Nftables commands]:  
 
 _chronyc -n tracking:_   
 	Provides information on individual NTP requests such as source Ip, offset, reference time, delay, and stratum. It will be used by ntp_metrics and ntp_logs tables.   
@@ -336,9 +336,9 @@ Mechanical models, electrical schematics, and PCB layouts are not applicable to 
 
 [Fail2Ban] Fail2Ban Developers, “Fail2Ban,” GitHub. [Online]. Available: https://github.com/fail2ban/fail2ban
 
-[Fail2Ban Configuration] Fail2Ban Developers, “jail.conf,” GitHub. [Online]. Available: https://github.com/fail2ban/fail2ban/blob/master/config/jail.conf
-
 [Fail2Ban Operation] DigitalOcean, “How Fail2Ban works to protect services on a Linux server.” [Online]. Available: https://www.digitalocean.com/community/tutorials/how-fail2ban-works-to-protect-services-on-a-linux-server
+
+[Fail2Ban Configuration] Fail2Ban Developers, “jail.conf,” GitHub. [Online]. Available: https://github.com/fail2ban/fail2ban/blob/master/config/jail.conf
 
 [Fail2Ban Integration] Fail2Ban Developers, “nftables.conf,” GitHub. [Online]. Available: https://github.com/fail2ban/fail2ban/blob/master/config/action.d/nftables.conf
 
