@@ -415,7 +415,8 @@ The Raspberry Pi 3 Model B mechanical drawing and enclosure documentation may be
 
 ## 6. Buildable Schematic
 
-**[Will be added later]**
+<img width="3500" height="2900" alt="image" src="https://github.com/user-attachments/assets/10a24efb-e9f1-42ee-af94-3d0905be80ea" />
+
 
 ## 7. Printed Circuit Board Layout
 
