@@ -424,3 +424,17 @@ A custom Printed Circuit Board (PCB) is not planned for the Power Subsystem. The
 This approach reduces development time, eliminates the need for custom PCB fabrication, and allows individual power components to be replaced or serviced without redesigning the entire subsystem.
 
 The selected MEAN WELL DRC-40A DC UPS will provide the primary backup power management functionality. Additional voltage regulation circuitry will provide the required supply voltages for the Raspberry Pi 3 Model B and Connor-Winfield OH2095TSE-010.0M OCXO. The Power-Sonic PS-1270 F1 battery will provide backup energy.
+
+## 8. Flowchart
+
+The Power Subsystem uses the MEAN WELL DRC-40A DC UPS to maintain power to the system during interruptions to the external AC supply. The Raspberry Pi 3 Model B serves as the primary system processor and can monitor system status through software. The DRC-40A independently manages the transition between external power and battery backup.
+
+The flowchart illustrates the expected power-monitoring process. During normal operation, the system operates from the DRC-40A's main DC output while the backup battery remains connected and charging. If external power is interrupted, the DRC-40A automatically transfers the connected loads to battery operation.
+
+The Raspberry Pi continues operating while sufficient backup power is available. The system monitors available power-status information and checks whether the system remains within its operating requirements. If external power is restored, the DRC-40A returns to normal operation and resumes battery charging. If battery voltage reaches the UPS low-voltage cutoff, the system can no longer maintain operation.
+
+The flowchart provides an overview of the expected power-monitoring process.
+
+**[Add Power Flowchart]**
+
+
