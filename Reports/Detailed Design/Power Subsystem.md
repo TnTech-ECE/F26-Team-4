@@ -467,6 +467,375 @@ to avoid duplicate charges in the overall project BOM.
 
 ## 10. Analysis
 
+The Power Subsystem must continuously manage and distribute electrical power to the processor, GNSS Timing HAT, and the holdover oscillator. Along with maintaining standard operating conditions for each component, the design must be able to accommodate surges in demand in different instances such as when the oscillator is warming up. Another requirement is that DC UPS and backup batteries must be available in times where there is a loss of external AC power.
+
+In the following analysis, evaluations of the expected power demand, power supply capacity, voltage regulation, batter sizing, thermal performance, and the electrical safety of the chosen design. These calculation follow manufacturer specification and the standard engineering assumptions. Testing will be done to confirm actual system performance.
+
+### 10.1 Power Consumption Analysis
+
+The components supplied by the Power Subsystem are as follows: Raspberry Pi 3 Model B, Waveshare NEO-M8T GNSS Timing HAT, Connor-Winfield OH2095TSE-010.0M OCXO.
+
+**Raspberry Pi 3 Model B**
+
+According to manufacturer recommendations the Raspberry Pi 3 Model B requires a supply of 5.1 V and can deliver 2.5 A [1], [2]
+
+Preliminary power calculations for the full recommended supply capacity is as shown:
+
+$$P_{Pi} = VI$$
+
+$$P_{Pi} = (5.1\ V)(2.5\ A)$$
+
+$$P_{Pi} = 12.75\ W$$
+
+This value represents the supply capacity reserved for the Raspberry Pi as opposed to being a continuous input required for operation. The true power consumption will depend on processes such as processor activity, network communication, and the software services operating on the system.
+
+The Raspberry Pi distributes power to the GNSS Timing HAT through its 5 volte GPIO rail. The GNSS Timing HAT's demand for current must be considered when determining the total load on the rail. This demand is not added to the 2.5 A that has been allocated to the Raspberry Pi.
+
+**GNSS Timing HAT and Active Antenna**
+
+The Waveshare NEO-M8T GNSS Timing HAT has a specified continuous-mode current consumption of less than 45 mA at 5 V [3].
+
+Preliminary power calculation for its maximum specified power is as shown:
+
+$$P_{HAT} = VI$$
+
+$$P_{HAT} = (5\ V)(0.045\ A)$$
+
+$$P_{HAT} = 0.225\ W$$
+
+The HAT's antenna-bias circuitry sends power to the active GNSS antenna. Operating conditions for the antenna very from 3-18 V DC with a maximum current of 20 mA [5].
+
+Preliminary power calculations for the antenna at maximum consumption is as shown:
+
+$$P_{antenna} = VI$$
+
+$$P_{antenna} = (18\ V)(0.02\ A)$$
+
+$$P_{antenna} = 0.36\ W$$
+
+This value must not be treated as the antenna's actual power consumption. The true power consumption is determined by the HAT's antenna-bias circuitry.
+
+Current values must be checked to determin whether the antenna's current is considered in the 45 mA maximum specified in the HAT's manufacturer documents. If it is not included, the antenna's current must be accounted for separately when verifying the 5 V rail and total power budget [3], [4], [5].
+
+**OCXO Power Consumption**
+
+The Connor-Winfield OH2095TSE-010.0M OCXO operates from a nominal 3.3 V supply. Its maximum warm-up current is 1 A, while its maximum steady-state current is 300 mA [6].
+
+Preliminary power calculations for the OCXO at it's maximum draw during warm-up is as shown:
+
+$$P_{OCXO,warm-up} = VI$$
+
+$$P_{OCXO,warm-up} = (3.3\ V)(1.0\ A)$$
+
+$$P_{OCXO,warm-up} = 3.3\ W$$
+
+Preliminary power calculations for the OCXO at it's maximum steady-state demand is as shown:
+
+$$P_{OCXO,steady} = VI$$
+
+$$P_{OCXO,steady} = (3.3\ V)(0.3\ A)$$
+
+$$P_{OCXO,steady} = 0.99\ W$$
+
+The dedicated voltage supply must support the 1 A warm-up current rather than only accounting for the lower steady-state demand [6].
+
+Preliminary power calculations using Raspberry Pi supply-capacity allocation and the OCXO's maximum warm-up demand is as shown:
+
+$$P_{startup} = P_{Pi} + P_{OCXO,warm-up}$$
+
+$$P_{startup} = (12.75\ V) + (3.3\ V)$$
+
+$$P_{startup} = 16.05\ V$$
+
+Preliminary power calculations using Raspberry Pi supply-capacity allocation and the OCXO's maximum steady-state demand is as shown:
+
+$$P_{steady} = P_{Pi} + P_{OCXO,steady}$$
+
+$$P_{steady} = (12.75\ V) + (0.99\ A)$$
+
+$$P_{steady} = 13.74\ W$$
+
+The calculated values are conservative power allotments. Their purpose is not to represent actual system consumption, but to give enough headway to ensure standard operation in uninterrupted.
+
+### 10.2 DC UPS Capacity Analysis
+
+The selected component is the MEAN WELL DRC-40A DC UPS which provided a 13.8 V main DC output as well as an output to a separate battery.
+
+The main output (CH1) is rated for 13.8 V at 1.9 A. Its maximum output power is as shown:
+
+$$P_{CH1} = VI$$
+
+$$P_{CH1} = (13.8\ V)(1.9\ A)$$
+
+$$P_{CH1} = 26.22\ W$$
+
+The secondary battery charging output (CH2) is rated for 13.8 V at 1 A. Its maximum output power is as shown:
+
+$$P_{CH2} = VI$$
+
+$$P_{CH2} = (13.8\ V)(1\ A)$$
+
+$$P_{CH2} = 13.8\ W$$
+
+The DRC-40A's output rating is 40 W as stated by the manufacturer, so individual channels must not be interpreted as independent outputs that can exceed these limits [7]. The true operating limits must be observed when the system load and battery charging operate in tandem.
+
+**Main Output Capacity**
+
+At an assumed efficiency of 90% due to conversion losses, power consumption calculations must be reconsidered.
+
+Preliminary power calculations required from DRC-40A during OCXO warm-up is as shown:
+
+$$P_{input,startup} = P_{startup} / efficiency$$
+
+$$P_{input,startup} = (16.05\ W) / (0.9)$$
+
+$$P_{input,startup} = 17.83\ W$$
+
+Corresponding current drawn from the 13.8 main output is as shown:
+
+$$I_{startup} = P_{input,startup} / 13.8\ V$$
+
+$$I_{startup} = 17.83\ W / 13.8\ V$$
+
+$$I_{startup} = 1.29\ A$$
+
+Preliminary power calculations required from DRC-40A during OCXO steady-state operations is as shown:
+
+$$P_{input,steady} = P_{steady} / efficiency$$
+
+$$P_{input,steady} = (13.74\ W) / (0.9)$$
+
+$$P_{input,steady} = 15.27\ W$$
+
+Corresponding current drawn from the 13.8 main output is as shown:
+
+$$I_{steady} = P_{input,steady} / 13.8\ V$$
+
+$$I_{steady} = 15.27\ W / 13.8\ V$$
+
+$$I_{steady} = 1.11\ A$$
+
+As both of the calculated current values sit below the DRC-40A's main output rating of 1.9 A it can be calculated that the startup load requires approximately 68% of the main output's power capacity rating.
+
+The percentage calculation is as shown:
+
+$$\frac{17.83\ W}{26.22\ W} \times 100 = 68\%$$
+
+This indicates that the selected device can output sufficient capacity for the calculated system load. Despite this, the finally design must account for the simultaneous charging of the battery, the manufacturer's total output limits, and the true current draw of the finished system [7].
+
+### 10.3 Voltage Regulation Analysis
+
+The 13.8 V DC output from the DRC-40A is higher than the operating voltage necessary for the Raspberry Pi and OCXO to operate. This means that additional voltage regulation is necessary.
+
+This power distribution design uses two of the primary supply rails:
+
+- The 5.1 V DC supply rail is connected to the Raspberry Pi 3 Model B and GNSS Timing HAT through the GPIO rail. Through this it must support the Raspberry Pi's recommended 2.5 A supply capacity.
+- The 3.3 V DC supply rail is connected to the Connor-Winfield OH2095TSE-010.0M OCXO meaning that it must support the 1 A needed during warm-up
+
+**5.1 V Raspberry Pi Supply:**
+
+A Micro-USB supplies the 5.1 V that the Raspberry Pi requires. The selected circuitry must regulate the voltage so that it never exceeds the maximum expected load [1] [2].
+
+The Raspberry Pi's recommended 2.5 A supply capacity is used for preliminary sizing. The GNSS Timing HAT receives power through the Pi's GPIO header, so its demand must be included when verifying the total 5 V rail current [3].
+
+In addition, the regulator and the wiring must account for the conductors and connector resistances which induce voltage drops. The voltage must be measured at the Raspberry Pi input rather than relying only on the regulator's nominal output voltage.
+
+**3.3 V OCXO Supply:**
+
+With an operating range of 3.135–3.465 V the OCXO will require a regulated supply of 3.3 V. This regulator must manage maximum of 1 A must be supplied during warm-up and a stable output must be possible for steady state operations [6].
+
+The OCXO receives its own dedicated regulator so that its startup current does not cause issues for the Raspberry Pi supply rail.
+
+The Texas Instruments application report on a low-noise 3.3 V power supply provides a relevant example of low-noise voltage regulation and power supply design considerations [13]. However, the final regulator must be selected based on the OCXO's voltage, current, and noise requirements. The application report does not establish that a particular regulator has been selected for this design.
+
+The true voltage regulation circuitry must be verified through testing the normal AC operation and battery backup operation as the input voltage to the regulators will change overtime as the battery discharges.
+
+### 10.4. Battery Capacity and Backup Runtime Analysis
+
+The selected backup battery is the Power-Sonic PS-1270 F1, a 12 V, 7 Ah sealed lead-acid battery. Its nominal energy capacity is as shown:
+
+$$E_{nominal} = VI$$
+
+$$E_{nominal} = (12\ V)(7\ Ah)$$
+
+$$E_{nominal} = 84\ Wh$$
+
+The nominal energy rating does not represent the energy available at all times during. the discharge specifications, as stated by the manufacturer, show that the battery's available capacity decreases inversely with the discharge rate [8].
+
+Discharge rate and manufacturer's stated capacity:
+
+- At 20 hours it has a rate of 7.0 Ah
+- At 10 hours it has a rate of 6.53 Ah
+- At 5 hours it has a rate of 6.05 Ah
+- At 1 hour it has a rate of 4.27 Ah
+
+The DRC-40A has a battery low-voltage cutoff of 10 ± 0.5 V. This cutoff must be considered when determining the usable battery capacity because the system cannot continue operating once the UPS disconnects the battery at its low-voltage threshold [7], [8].
+
+**Preliminary Battery Energy Requirement:**
+
+The required energy at the system loads for one hour of operation is as shown:
+
+$$E_{load} = P_{startup} * t$$
+
+$$E_{load} = (16.05\ W)(1\ hour)$$
+
+$$E_{load} = 16.05\ Wh$$
+
+For preliminary battery sizing, the following assumptions are used:
+
+- The DC conversion efficiency is estimated at 90%
+- The Usable battery capacity is estimated at 80%
+- The Design margin is calculated to be 25%
+- The required backup runtime is set to be 1 hour
+
+The nominal battery energy required is calculated using:
+
+$$
+E_{battery} = \left[\frac{P_{startup} * t}{\eta_{DC} * f_{usable}}\right] * (1 + M)
+$$
+
+Where:
+
+- $$P_{startup}$$ is the preliminary reserved load in watts
+- $$t$$ is the required backup runtime in hours
+- $$\eta_{DC}$$ is the assumed DC conversion efficiency
+- $$f_{usable}$$ is the assume usable fraction of battery capacity
+- $$M$$ is the design margin
+
+Substitute:
+
+$$E_{battery} = [(16.05\ W * 1\ hour) / (0.9 * 0.8)] * (1.25)$$
+
+$$E_{battery} = 27.9\ Wh$$
+
+Therefore, the preliminary battery energy target is at least 30 Wh of nominal capacity for safe operation.
+
+The selected device, PS-1270 F1, has a nominal capacity of 84 Wh which exceeds the calculated preliminary energy target [8]. As actual usable energy depends on discharge current, cutoff voltage, temperature, battery age, and the battery's discharge characteristics it can not be said that the nominal capacity will meet the one hour backup requirement.
+
+**Estimated Battery Current:**
+
+The approximate battery power required during backup can be estimated using the 90% DC conversion efficiency:
+
+$$P_{battery} = (16.05\ W) / (90\%)$$
+
+$$P_{battery} = 17.83\ W$$
+
+The calculated current when operating at the battery's nominal 12 V:
+
+$$I_{battery} = (17.83\ W) / (12\ V)$$
+
+$$I_{battery} = 1.49\ A$$
+
+The calculated current at the DRC-40A's nominal 10 V cutoff:
+
+$$I_{battery} = (17.83\ W) / (10\ V)$$
+
+$$I_{battery} = 1.78\ A$$
+
+The actual battery will loosely follow these preliminary estimates as changes in battery voltage and system load will have affects on the current.
+
+The final battery runtime must be tested with complete system operations along with being verified using the manufacturer's discharge information. The battery must maintain the required output until the UPS reaches its low-voltage cutoff without causing the Raspberry Pi or OCXO to lose power [7], [8], [9].
+
+**Battery Charging Compatibility:**
+
+The DRC-40A falls within the capabilities of the system as its 13.8 V battery chagrin output falls within the PS-1270 F1's float charging range of 13.5-13.8 V and it rating of 1 A is well below the battery's maximum initial charging current of 2.1 A [7], [8].
+
+However, the battery specifies a cyclic charging voltage of 14.1–14.7 V. The DRC-40A's charging behavior must therefore be evaluated against the battery manufacturer's recommendations to confirm that the selected combination provides adequate battery recovery after an outage. Charging time and recovery performance remain verification items.
+
+### 10.5 Automatic Backup Power Operation
+
+The selected MEAN WELL DRC-40A DC UPS provides AC-to-DC conversion, battery charging, and automatic transfer to battery power [7].
+
+During normal operation, the external AC power is converted to 13.8 V DC so that it may be used in the system. The connected power distribution circuity and backup battery's charge are supplied by the DRC-40A.
+
+When the AC power is interrupted, the load is transferred to the Power-Sonic PS-1270 F1 battery which then supplies the DC power required by the system through the UPS output and voltage regulation circuitry. When AC power is restored the DRC-40A returns to normal power operations and resumes the charging of the battery [7].
+
+The transfer process must maintain stable regulated outputs for the Raspberry Pi, GNSS Timing HAT, and OCXO. Interruptions may negatively affect the server's operation and timing holdover capabilities as the Raspberry Pi is forced to reset or the OCXO loose its power.
+
+Controlled power interruption and restoration tests must be done to confirm automatic transfer behavior, output stability, and batter charging recovery.
+
+### 10.6 Thermal Analysis
+
+Power conversion produces heat due to losses in the voltage regulation circuitry. The downstream DC regulators are assumed to operate at 90% efficiency when doing preliminary analysis.
+
+The power loss of a regulator can be estimated using:
+
+$$
+P_{loss} = P_{out} * [(1 / \eta) - 1]
+$$
+
+**5.1 V Raspberry Pi Regulator**
+
+The power loss by the Raspberry Pi with a reserved supply capacity of 12.75 W is as shown:
+
+$$P_{loss,5.1V} = (12.75\ W) * [(1 / 0.9) - 1]$$
+
+$$P_{loss,5.1V} = 1.42\ W$$
+
+**3.3 V OCXO Regulator**
+
+The power loss by the OCXO during warm-up with a maximum wattage of 3.3 W is as shown:
+
+$$P_{loss,3.3V} = (3.3\ W) * [(1 / 0.9) - 1]$$
+
+$$P_{loss,3.3V} = 0.37\ W$$
+
+**Total Estimated Regulator Loss**
+
+During OCXO warm-up, the combined estimated regulator losses are:
+
+$$P_{loss,total} = 1.42\ W + 0.37\ W$$
+
+$$P_{loss,total} = 1.79\ W$$
+
+This estimate accounts only for the assumed losses in the downstream voltage regulation stages. It does not consider the losses within the DRC-40A battery charging losses, or other losses through heat generation.
+
+The DRC-40A manages its own heat generation through free0air convection cooling. This means that it must be arranged to have adequate ventilation [7]. The temperature of the battery and voltage regulation components must be observed as they must remain within their specified operating temperature limits.
+
+The current design uses passive cooling. If thermal testing shows that the components exceed their allowable operating temperatures, additional ventilation or a cooling fan may be required. Thermal performance will be verified through testing under standard operating conditions while installed in the complete enclosure.
+
+### 10.7 Electrical Safety and Protection
+
+The protection of connected hardware, the battery, and power distribution circuitry against abnormal conditions and electrical faults is managed by the Power Subsystem.
+
+The selected DRC-40A includes built-in power management and battery protection functions. These protective features and their limits must be considered when designing the electrical systems [7].
+
+Additional protections such as appropriately rated overcurrent protection, protection against short circuits, and proper battery polarity connections must be applied to the final circuit design as necessary.
+
+The final wiring and connectors must be rated for the maximum expected current in each power path. Conductors must be the proper size to prevent excessive voltage drop and overheating. Battery connections must be mechanically secure and protected against accidental short circuits.
+
+Electrical isolation between the AC input wiring and the low-voltage DC circuitry must be maintained for the final design to work properly. The enclosure and wiring arrangement are designed to prevent contact with the AC connections.
+
+The completed subsystem must follow applicable electrical safety requirements for information and communications technology equipment, including IEC 62368-1 [10]. Final protection-device ratings, wiring sizes, and enclosure arrangements must be verified before operation.
+
+### 10.8 Design Limitations and Required Verification
+
+Although the selected DC UPS and backup battery establish the primary power architecture, several aspects of the design require additional verification before the subsystem can be considered fully validated.
+
+The following items remain to be confirmed:
+
+- **Voltage Regulation:** The final 5.1 V and 3.3 V regulator models must be selected and verified against the required voltage, current, and thermal specifications.
+- **GNSS Antenna Current:** The HAT's stated current consumption must be checked to determine whether the active antenna's current is already included.
+- **Battery Charging Compatibility:** The DRC-40A charging behavior must be checked against the PS-1270 F1 charging recommendations.
+- **Battery Runtime:** The selected battery must be tested under the complete system load to verify at least one hour of operation.
+- **Automatic Transfer:** The DRC-40A must be tested to confirm that loss and restoration of AC power do not interrupt the regulated outputs.
+- **Thermal Performance:** The regulators, UPS, and battery must remain within their specified temperature limits during normal operation and backup operation.
+- **Electrical Protection:** Final fuse ratings, wiring sizes, connectors, and protection-device requirements must be established.
+- **OCXO Timing Interface:** The OCXO's 10 MHz CMOS output must not be connected directly to an input that cannot accept that frequency. Any required signal conditioning or frequency division must be addressed in the timing interface design.
+
+The verification of these activates are necessary to confirm that the selected components will operate together efficiently and safely. The calculated values establish that the preliminary design is feasibility possible but physical testing stands above all else.
+
+### 10.9 Overall Design Assessment
+
+The preliminary analysis indicates that the selected power architecture has sufficient calculated capacity to support the expected system loads.
+
+With a steady-state reserved load of 13.74 W and a startup reserved load of 16.05 W calculations are done using larger value. At an estimated 90% efficiency of downstream voltage regulation circuitry, it is calculated that on startup the demand on the DRC-40A's main output is 17.83 W. This is well below the main output's maximum calculated capacity of 26.22 W. This is subject to the manufacturer's total output rating and the battery charging limitations [7].
+
+The selected Power-Sonic PS-1270 F1 battery provides 84 Wh of nominal energy, exceeding the preliminary calculated battery energy target of 27.9 Wh. However, the battery's usable capacity depends on discharge conditions and the DRC-40A's low-voltage cutoff. Therefore, the nominal energy rating alone does not prove that the system will meet the one hour backup requirement [7], [8], [9].
+
+The design provided separate regulated supply rails for the Raspberry Pi and the OCXO which reduces the risk of the processor's supply voltage being affected by the oscillator's high startup current.
+
+Overall, the selected DC UPS and battery provide a reasonable foundation for the Power Subsystem. Final confirmation depends on the testing of the complete system under normal load and backup operation conditions to observe and measure the regulation selection, battery charging compatibility, electrical protection, and thermal performance.
 
 ## 11. References
 
