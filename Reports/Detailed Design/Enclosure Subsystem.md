@@ -19,12 +19,11 @@ The Enclosure subsystem is going to be where every other subsystem *with the exc
 More of the physical considerations and actual layouts for the Raspberry Pi, NEO-M8T, and the oscillator are included in the processor subsystem detailed design. Below shows a, very oversimplified, block diagram of the side profile for the various subsystems:
 
 
-
-<img src="figures/Hardware Diagram - Hardware Layout.drawio.svg" alt = "Hardware Diagram - Hardware Layout.drawio" width="600">
+![Hardware Layout Diagram](https://github.com/TnTech-ECE/F26-Team-4/blob/main/Reports/figures/Hardware%20Diagram%20-%20OSC.drawio.svg?raw=true)
 
 Throwing all the, so far, chosen components into a 3D model, we can view everything in a much more concise way, using 3D models found online alongside specifications found in the product data sheets[^1][^2][^3][^4]
 
-<img src="figures/Layout.png" alt = "Layout" width="600">
+![3D Modeled Layout](https://github.com/TnTech-ECE/F26-Team-4/blob/main/Reports/figures/Layout.png?raw=true)
 
 It is important to note that components for the power subsystem have yet to be selected, and as such will be represented as a black box until they are. With a layout somewhat selected, we can continue to discuss other important parameters.
 
@@ -48,7 +47,7 @@ Similarly, for an off the shelf solution, we must ensure the material can withst
 
 Knowing vaguely what thermal and spatial characteristics we need (Until we have actual power components this is still a little vague and almost definitely subject to change once those components are chosen), we can look at what is already available on the market. For around $8.99, an ABS box of 200mm x 120mm x 75 mm (pictured below) can be purchased[^8].
 
-<img src="figures/Craft Boxjpg.jpg" alt = "Craft Boxjpg" width="600">
+![Craft Box](https://github.com/TnTech-ECE/F26-Team-4/blob/main/Reports/figures/CraftBoxjpg.jpg?raw=true)
 
 Being made of ABS, it guarantees adequate thermal resistance to the enclosed parts and it's sufficiently large enough to house all of the components with room to spare. The downsides of this method is the amount of modification needed to get the  airflow, IO, and mounting we need. Other than that it's a readily available source at a decently low cost. making it a good option for this build.
 
