@@ -437,4 +437,59 @@ The flowchart provides an overview of the expected power-monitoring process.
 
 **[Add Power Flowchart]**
 
+## 9. Bill of Materials
 
+The following table lists the components required for the Power Subsystem. 
+Components belonging to other subsystems are not included in this cost total 
+to avoid duplicate charges in the overall project BOM.
+
+| Designator | Component | Manufacturer | Manufacturer Part Number | Distributor | Distributor Part Number | Qty. | Unit Price | Extended Price | Purchasing Link |
+|---|---|---|---|---|---|---:|---:|---:|---|
+| PS1 | DC UPS / AC-DC Power Supply | MEAN WELL | DRC-40A | DigiKey | 1866-1428-ND | 1 | $31.90 | $31.90 | [DigiKey](https://www.digikey.com/en/products/detail/mean-well-usa-inc/DRC-40A/7702893) |
+| BAT1 | 12 V, 7 Ah Sealed Lead-Acid Battery | Power-Sonic | PS-1270 F1 | DigiKey | 3164-PS-1270F1-ND | 1 | $38.03 | $38.03 | [DigiKey](https://www.digikey.com/en/products/detail/power-sonic-corporation/PS-1270-F1/13577496) |
+| REG1 | Adjustable DC-DC Buck Converter, 5.1 V | DFRobot | DFR1025 | DFRobot | DFR1025 | 1 | $9.90 | $9.90 | [DFRobot](https://www.dfrobot.com/product-2662.html) |
+| REG2 | Multi-Output DC-DC Buck Converter (3.3 V Output Used) | DFRobot | DFR1015 | DFRobot | DFR1015 | 1 | $5.30 | $5.30 | [DFRobot](https://www.dfrobot.com/product-2599.html) |
+| J1 | Grounded AC Power Cord, 18 AWG, 6 ft | Jameco ValuePro | M682-12-GY | Jameco | 173810 | 1 | $5.95 | $5.95 | [Jameco](https://www.jameco.com/z/M682-12-GY-Jameco-Valuepro-Power-Cord-6-Feet-AWG-18-3-SJT-Gray-NEMA-5-15P-to-Pigtail-Stripped-Copper-Wires-UL-CSA_173810.html) |
+| J2 | USB-A to Micro-USB B Cable, 20 AWG Power Conductors | GlobTek | USBA1M2MICROB20(R) | DigiKey | 1939-1427-ND | 1 | $3.60 | $3.60 | [DigiKey](https://www.digikey.com/en/products/detail/globtek-inc/USBA1M2MICROB20-R/8598230) |
+| F1 | 3 A ATO Blade Fuse | Littelfuse | 0287003.PXCN | DigiKey | F4193-ND | 1 | $0.44 | $0.44 | [DigiKey](https://www.digikey.com/en/products/detail/littelfuse-inc/0287003-PXCN/3102553) |
+| F2 | 3 A ATO Blade Fuse | Littelfuse | 0287003.PXCN | DigiKey | F4193-ND | 1 | $0.44 | $0.44 | [DigiKey](https://www.digikey.com/en/products/detail/littelfuse-inc/0287003-PXCN/3102553) |
+| F3 | 2 A ATO Blade Fuse | Littelfuse | 0287002.PXCN | DigiKey | F4192-ND | 1 | $0.46 | $0.46 | [DigiKey](https://www.digikey.com/en/products/detail/littelfuse-inc/0287002-PXCN/3102552) |
+| FH1–FH3 | Inline ATO Fuse Holders, 16 AWG Leads | MPD | BF353 | DigiKey | BF353-ND | 3 | $4.14 | $12.42 | [DigiKey](https://www.digikey.com/en/products/detail/mpd-memory-protection-devices/BF353/8119223) |
+| TB1–TB2 | 3-Position Lever Wire Connectors | WAGO | 221-413 | DigiKey | 2946-221-413-ND | 2 | $0.76 | $1.52 | [DigiKey](https://www.digikey.com/en/products/detail/wago-corporation/221-413/13549610) |
+| W1 | 18 AWG Stranded Red DC Wire | CNC Tech | 1569-18-1-0500-004-1-TS | DigiKey | 1175-1569-18-1-0500-004-1-TS-DS-ND | 10 ft | $0.75/ft | $7.50 | [DigiKey](https://www.digikey.com/en/products/detail/cnc-tech/1569-18-1-0500-004-1-TS/28739620) |
+| W2 | 18 AWG Stranded Black DC Wire | CNC Tech | 1569-18-1-0500-001-1-TS | DigiKey | 1175-1569-18-1-0500-001-1-TS-DS-ND | 10 ft | $0.74/ft | $7.40 | [DigiKey](https://www.digikey.com/en/products/detail/cnc-tech/1569-18-1-0500-001-1-TS/28739630) |
+| BAT1-T1 | 0.187-in Fully Insulated Female Battery Terminal, Positive | 3M | FDI18-187Q | DigiKey | 3M157454-ND | 1 | $0.76 | $0.76 | [DigiKey](https://www.digikey.com/en/products/detail/3m/FDI18-187Q/5128703) |
+| BAT1-T2 | 0.187-in Fully Insulated Female Battery Terminal, Negative | 3M | FDI18-187Q | DigiKey | 3M157454-ND | 1 | $0.76 | $0.76 | [DigiKey](https://www.digikey.com/en/products/detail/3m/FDI18-187Q/5128703) |
+
+**Total Estimated Power Subsystem Cost: $126.38**
+
+## 10. Analysis
+
+
+## 11. References
+
+[1] Raspberry Pi Ltd., “Power Supply,” *Raspberry Pi Documentation*. https://www.raspberrypi.com/documentation/computers/raspberry-pi.html
+
+[2] Raspberry Pi Ltd., “Getting Started — Power Supply Requirements,” *Raspberry Pi Documentation*. https://www.raspberrypi.com/documentation/computers/getting-started.html
+
+[3] Waveshare, “NEO-M8T GNSS Timing HAT,” *Product Documentation*. https://www.waveshare.com/product/raspberry-pi/hats/iot/neo-m8t-gnss-timing-hat.htm
+
+[4] Waveshare, “NEO/LEA-XXT GNSS Timing HAT Schematic.” https://files.waveshare.com/upload/5/58/NEO-M8T_GNSS_TIMING_HAT_Sch.pdf
+
+[5] Waveshare, “GPS External Antenna (D),” *Product Documentation*. https://www.waveshare.com/product/gps-external-antenna-d.htm
+
+[6] Connor-Winfield Corporation, “OH20TSE & OH2095TSE Temperature Sense Enabled OCXO Modules,” Bulletin Cx326, Rev. 03, July 2, 2024. https://www.conwin.com/datasheets/cx/cx326.pdf
+
+[7] MEAN WELL Enterprises Co., Ltd., “DRC-40 Series: 40W Single Output with Battery Charger (UPS Function),” *DRC-40 Series Datasheet*. https://www.meanwell.com/Upload/PDF/DRC-40/DRC-40-SPEC.PDF
+
+[8] Power-Sonic Corporation, “PS-1270: 12 Volt, 7.0 Ampere-Hour Rechargeable Sealed Lead-Acid Battery,” *PS Series Datasheet*. https://www.power-sonic.com/wp-content/uploads/datasheets/ps-1270-12701.pdf
+
+[9] ABB, “UPS Battery Systems: Battery Handbook,” section on battery sizing. https://library.e.abb.com/public/4273d7e6a4134cb3afc4bcfa288e2356/UPS%20Battery%20Systems_EN.pdf
+
+[10] International Electrotechnical Commission, *IEC 62368-1:2023: Audio/Video, Information and Communication Technology Equipment—Part 1: Safety Requirements*, 4th ed., 2023. https://webstore.iec.ch/en/publication/69308
+
+[11] Raspberry Pi Ltd., “Raspberry Pi 3 Model B — Mechanical Drawing and Product Information,” *Raspberry Pi Product Information Portal*. https://pip.raspberrypi.com/categories/520-raspberry-pi-3-model-b
+
+[12] Raspberry Pi Ltd., “Raspberry Pi 3 Case,” *Product Documentation*. https://www.raspberrypi.com/products/raspberry-pi-3-case/
+
+[13] Texas Instruments, “1µV Ultra-Low Noise 12 Vin 3.3 Vout 1-A Power Supply,” Application Report SBVA099, July 2023. https://www.ti.com/document-viewer/lit/html/sbva099
