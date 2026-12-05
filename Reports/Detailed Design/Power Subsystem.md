@@ -404,3 +404,12 @@ The following electrical interfaces will be verified during system integration:
 - Battery runtime under the maximum expected system load.
 
 These tests will confirm that the Power Subsystem can supply the required electrical power without interrupting the operation of the other subsystems.
+
+## 5. 3D Model of Custom Mechanical Components
+
+The Power Subsystem does not require any cutom mechanical components. The design uses commercially available power management modules, battery components, and other hardware.
+
+Since there are no custom mechanical parts, a 3D model is not necessary. Physical integration will instead be discussed in the Enclosure Subsystem.
+
+The Raspberry Pi 3 Model B mechanical drawing and enclosure documentation may be used as references when determining mounting locations and any other related information [11], [12]. The final enclosure and mounting arrangement will be verified during system assembly and a document outlining assembly instructions will be uploaded into the GitHub.
+
