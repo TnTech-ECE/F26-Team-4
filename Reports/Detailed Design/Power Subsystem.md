@@ -413,3 +413,14 @@ Since there are no custom mechanical parts, a 3D model is not necessary. Physica
 
 The Raspberry Pi 3 Model B mechanical drawing and enclosure documentation may be used as references when determining mounting locations and any other related information [11], [12]. The final enclosure and mounting arrangement will be verified during system assembly and a document outlining assembly instructions will be uploaded into the GitHub.
 
+## 6. Buildable Schematic
+
+**[Will be added later]**
+
+## 7. Printed Circuit Board Layout
+
+A custom Printed Circuit Board (PCB) is not planned for the Power Subsystem. The design will use commercially available power management modules, battery components, and voltage regulation devices connected through appropriate wiring and connectors.
+
+This approach reduces development time, eliminates the need for custom PCB fabrication, and allows individual power components to be replaced or serviced without redesigning the entire subsystem.
+
+The selected MEAN WELL DRC-40A DC UPS will provide the primary backup power management functionality. Additional voltage regulation circuitry will provide the required supply voltages for the Raspberry Pi 3 Model B and Connor-Winfield OH2095TSE-010.0M OCXO. The Power-Sonic PS-1270 F1 battery will provide backup energy.
