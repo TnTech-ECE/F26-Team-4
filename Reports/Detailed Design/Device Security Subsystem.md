@@ -223,7 +223,7 @@ PS: The Process of configuring SSH Key Authorization will be included in the fin
 ```
 
 SSH provides the method for connecting to the server, it however is not what collects the data we will need to monitor the NTP server’s operations. 
-To best collect and store the information a few additional systems will be used. A Python script will be used to collect the data from the server using terminal commands and store that information in a database through SQLite.  
+To best collect and store the information a few additional systems will be used. A Python script will be used to collect the data from the server using terminal commands and store that information in a database through SQLite[10].  
 
 Below is the schema for the database that will be implemented with SQLite:
 
