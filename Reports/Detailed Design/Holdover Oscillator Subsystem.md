@@ -59,7 +59,8 @@ Something to be further explored (in capstone 2)is tuning/compensation of the Os
 
 Hardware Block Diagram:
 
-![[Hardware Diagram - OSC.drawio.svg]]
+
+![Craft Box](https://github.com/TnTech-ECE/F26-Team-4/blob/main/Reports/figures/Hardware%20Diagram%20-%20OSC.drawio.svg?raw=true)
 
 ## Analysis
 
