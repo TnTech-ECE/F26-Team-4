@@ -102,7 +102,7 @@ In keeping with these considerations, two programs will be used in complementary
 * Notably, this subsystem is not concerned with the validity of the time sources received, but rather the integrity of the device as a whole. 
 
 **nftables**
-nftables is a Linux based packet filtering and classification framework. Through the Linux kernel's Netfilter framework, it allows administrators to control how packets are handled, even before they reach their desired location.  It can filter traffic on both a per-packet an per-flow basis. [Nftables]
+nftables is a Linux based packet filtering and classification framework. Through the Linux kernel's Netfilter framework, it allows administrators to control how packets are handled, even before they reach their desired location.  It can filter traffic on both a per-packet an per-flow basis. [1]
 
 The following describes the layout and structure of nftables:
 Table: a container that organizes chains, sets, etc.
@@ -112,7 +112,7 @@ Hook: Determines where a base chain operates.
 Set: A collection of data including port numbers, IP address, etc.
 Policy: Determines default behavior of a base chain when there is no corresponding rule.
 Counter: records bytes and packets that are assigned to a rule.
-[Nftables Commands]
+[2]
 
 Due to the nature of the device, our primary hook will be the "Input" for received signals, while the "Output" will be used also.
 
@@ -131,7 +131,7 @@ Installation and Configuration:
 	sudo apt install nftables
 
 **Fail2Ban**
-While nftables is primarily acting as a static firewall, acting in a rigid and predetermined capacity in our implementation, Fail2Ban offers a dynamic complement. It monitors system logs and dynamically restricts access to suspicious or malicious IP addresses. [Fail2Ban]
+While nftables is primarily acting as a static firewall, acting in a rigid and predetermined capacity in our implementation, Fail2Ban offers a dynamic complement. It monitors system logs and dynamically restricts access to suspicious or malicious IP addresses. [3]
 
 Fail2Ban operates generally in this process:
 1) Log Generation and collection
@@ -139,7 +139,7 @@ Fail2Ban operates generally in this process:
 2) Filter Comparison and Response
 - When a log matches a filter a certain number of times, a predetermined response is taken, which is often a ban
 - This ban is enacted by tracing the log back to the offending IP address, and then dynamically changing the firewall set.
-[Fail2Ban Operation]
+[4]
 
 For our purposes, this will largely remain unchanged.  However, we will include a duration on these dynamic bans, and a strict set of rules so that legitimate sources are not incorrectly flagged.
 
@@ -149,7 +149,7 @@ Jail: Connects a filter to a response.
 Backend: Determines how log info is gathered
 Action: The response to a violation
 Ban: the blocking of traffic from offending IP addresses.
-[Fail2Ban Configuration]
+[5]
 
 
 Installation and Configuration:
@@ -166,8 +166,6 @@ Installation and Configuration:
 
 Notably, a sophisticated attacker might potentially cause a system slowdown with an attack that forces Fail2Ban to constantly act.  Thus, it's ability to draw on the CPU will be limited via ... (will add more at the recommendation of our advisor)
 
-[Fail2Ban Integration]
-
 **nftables and Fail2Ban**
 Together, these two should offer a robust set of security for this project.
 
@@ -182,18 +180,18 @@ Packets will be received and handled by nftables, they will be logged and potent
 |---|---|---|
 | nftables and Fail2Ban | Customizable, dynamic protection, modern infrastructure. | Requires extensive configuration of firewall rules and detection filters. |
 | nftables alone | Minimal additional resource consumption. | No automatic log-based ban. |
-| iptables and Fail2Ban | Mature and widely documented. | Older firewall interface, no longer updated. [Nftables Comparison] |
+| iptables and Fail2Ban | Mature and widely documented. | Older firewall interface, no longer updated. [6] |
 --------
 
 
 ### Monitoring:  
 For all systems like this administrators need to be able to see what is happening at any given time. However, this needs to be handled in a way that ensures the security of the device and also does not inhibit general functionality.   
-	To achieve this, we will make use of SSH (Secure Shell). It is a network protocol that creates an encrypted connection between a client (Administrator PC) and server (NTP Server). The NTP server will run an SSH server, allowing an authenticated client to connect and run commands on the server remotely. This SSH server will allow connections on TCP port 22 and will run completely independently on the NTP Server and its functionality[RFC 4251].   
+	To achieve this, we will make use of SSH (Secure Shell). It is a network protocol that creates an encrypted connection between a client (Administrator PC) and server (NTP Server). The NTP server will run an SSH server, allowing an authenticated client to connect and run commands on the server remotely. This SSH server will allow connections on TCP port 22 and will run completely independently on the NTP Server and its functionality[7].   
 	To connect to a server machine, the client can run:  
   ```
 	ssh admin@192.168.0.1 (example IP)
 ```
-Which will open up a terminal on the server and allow the administrator to run commands that operate on the server's system and not the clients. The results of these commands are securely transmitted back to the client over port 22. A SSH connection happens through 7 main steps[SSH Steps]:    
+Which will open up a terminal on the server and allow the administrator to run commands that operate on the server's system and not the clients. The results of these commands are securely transmitted back to the client over port 22. A SSH connection happens through 7 main steps [8]:    
 
 
 **1. Connection establishment**  
@@ -217,7 +215,7 @@ Once authentication succeeds the client sends a session request to the server, r
 **7. Session Interaction**  
 With the request accepted the server and client exchange secure information over the established connection.  
 
-Default SSH configuration requires a user password that can be forgotten, lost, and compromised. To further ensure the security of this system we will be implementing SSH Key Authentication. This authenticates both the user and the PC they’re using by requiring both a passphrase, and also the secret key that is stored on the administrator PC[SSH Key Auth]. This means that an attacker would require both the admin's password, and the PC used to access it, adding another layer of security. 
+Default SSH configuration requires a user password that can be forgotten, lost, and compromised. To further ensure the security of this system we will be implementing SSH Key Authentication. This authenticates both the user and the PC they’re using by requiring both a passphrase, and also the secret key that is stored on the administrator PC[9]. This means that an attacker would require both the admin's password, and the PC used to access it, adding another layer of security. 
 	SSH Key Authentication can be setup on a Debian machine with the following process:  
 
 ```
@@ -233,7 +231,7 @@ Below is the schema for the database that will be implemented with SQLite:
 
 The information that will be inserted into this database will be collected with various commands, whose output the python script will search through to pull what's needed.  
 
-The commands are as follows [chrony][Linux Commands][Nftables commands]:  
+The commands are as follows [11][12][2]:  
 
 _chronyc -n tracking:_   
 	Provides information on individual NTP requests such as source Ip, offset, reference time, delay, and stratum. It will be used by ntp_metrics and ntp_logs tables.   
@@ -281,8 +279,8 @@ where src_ip = '192.168.0.1'
 
 This would return a table that shows every time the computer at  ip 192.168.0.1 communicated with the NTP server.  
 	While this method is completely functional and would showcase all the necessary information to an admin familiar with SQL, a more streamlined method will be implemented using Streamlit.  
-	Streamlit is the open-source data app framework that turns data into interactive apps and dashboards, written in python[Streamlit]. It would allow the user to see charts and graphs that represent server function without needing to know SQL or interpret rows of numbers. Streamlit will run on the admin’s computer to limit memory usage on the server. The admin can connect to the server using SSH, and retrieve a copy of the entire server database. Streamlit will then turn that information into easy-to-read charts and graphs.  
-	To retrieve the database data from the server without risking security SSH protocol SCP will be utilized. SCP stands for Secure Copy Protocol and is a method to securely transfer files between a server and remote client over an SSH connection[SCP]. This will allow us to transfer files without needing to open up additional ports and create more potential vulnerabilities. 
+	Streamlit is the open-source data app framework that turns data into interactive apps and dashboards, written in python[13]. It would allow the user to see charts and graphs that represent server function without needing to know SQL or interpret rows of numbers. Streamlit will run on the admin’s computer to limit memory usage on the server. The admin can connect to the server using SSH, and retrieve a copy of the entire server database. Streamlit will then turn that information into easy-to-read charts and graphs.  
+	To retrieve the database data from the server without risking security SSH protocol SCP will be utilized. SCP stands for Secure Copy Protocol and is a method to securely transfer files between a server and remote client over an SSH connection[14]. This will allow us to transfer files without needing to open up additional ports and create more potential vulnerabilities. 
 	The process of retrieving database copies from the server is as follows:  
 	**Step 1:** Create a copy of the database. SQLite has the built-in command “.backup” that safely copies a live database into a new file.  
 	
@@ -317,8 +315,8 @@ streamlit.title("NTP Server Monitoring Dashboard")
 
 | Method                      | Pros                                                                                                                                                | Cons                                                                                                                                                                                                                                                                                     |
 |-----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Streamlit[Streamlit] and SQLite[SQLite]**        | Highly customizable interface and GUI. Allows for Automatic updates. Limited resources required by the server because of how light the software is. | More complicated setup and configuration. Requires knowledge of Python, and SQL. This method also will need to write to disk more frequently, increasing the speed that the disk decays.                                                                                                 |
-| **Prometheus[Prometheus] and Grafana[Grafana]**     | Simple and well designed displays and GUIs. Automatically scrapes the server for information for continually updating live displays.                |  This method is heavily resource intensive and risks taking resources from the NTP functionality of the system.                                                                                                     |
+| **Streamlit[13] and SQLite[10]**        | Highly customizable interface and GUI. Allows for Automatic updates. Limited resources required by the server because of how light the software is. | More complicated setup and configuration. Requires knowledge of Python, and SQL. This method also will need to write to disk more frequently, increasing the speed that the disk decays.                                                                                                 |
+| **Prometheus[15] and Grafana[16]**     | Simple and well designed displays and GUIs. Automatically scrapes the server for information for continually updating live displays.                |  This method is heavily resource intensive and risks taking resources from the NTP functionality of the system.                                                                                                     |
 | **No GUI software** (Linux Commands Only) | No additional vulnerability, resources used, or softwares added and configured.                                                                     | No visual representation of data, all information has to be gleaned from logs and text files. No automatic updates, the commands have to be manually run every time the admin wants to see the status of the system. Also requires a higher level of system knowledge and understanding. |
 
 
@@ -330,41 +328,36 @@ Mechanical models, electrical schematics, and PCB layouts are not applicable to 
 
 ## References
 
-[Nftables] ArchWiki, “Nftables.” [Online]. Available: https://wiki.archlinux.org/title/nftables
+[1] ArchWiki, “Nftables.” [Online]. Available: https://wiki.archlinux.org/title/nftables
 
-[Nftables Commands] Netfilter Project, “Quick reference—nftables in 10 minutes,” nftables Wiki. [Online]. Available: https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes
+[2] Netfilter Project, “Quick reference—nftables in 10 minutes,” nftables Wiki. [Online]. Available: https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes
 
-[Fail2Ban] Fail2Ban Developers, “Fail2Ban,” GitHub. [Online]. Available: https://github.com/fail2ban/fail2ban
+[3] Fail2Ban Developers, “Fail2Ban,” GitHub. [Online]. Available: https://github.com/fail2ban/fail2ban
 
-[Fail2Ban Operation] DigitalOcean, “How Fail2Ban works to protect services on a Linux server.” [Online]. Available: https://www.digitalocean.com/community/tutorials/how-fail2ban-works-to-protect-services-on-a-linux-server
+[4] DigitalOcean, “How Fail2Ban works to protect services on a Linux server.” [Online]. Available: https://www.digitalocean.com/community/tutorials/how-fail2ban-works-to-protect-services-on-a-linux-server
 
-[Fail2Ban Configuration] Fail2Ban Developers, “jail.conf,” GitHub. [Online]. Available: https://github.com/fail2ban/fail2ban/blob/master/config/jail.conf
+[5] Fail2Ban Developers, “nftables.conf,” GitHub. [Online]. Available: https://github.com/fail2ban/fail2ban/blob/master/config/action.d/nftables.conf
 
-[Fail2Ban Integration] Fail2Ban Developers, “nftables.conf,” GitHub. [Online]. Available: https://github.com/fail2ban/fail2ban/blob/master/config/action.d/nftables.conf
+[6] Netfilter Project, “Main differences with iptables,” nftables Wiki. [Online]. Available: https://wiki.nftables.org/wiki-nftables/index.php/Main_differences_with_iptables
 
-[Nftables Comparison] Netfilter Project, “Main differences with iptables,” nftables Wiki. [Online]. Available: https://wiki.nftables.org/wiki-nftables/index.php/Main_differences_with_iptables
+[7]“Hjp: Doc: RFC 4251: The Secure Shell (SSH) Protocol Architecture,” www.hjp.at. https://www.hjp.at/doc/rfc/rfc4251.html (accessed Dec. 03, 2026).
 
-[Chrony]“Chrony – Introduction,” chrony-project.org. https://chrony-project.org/ (accessed Dec. 03, 2026).  
+[8]G. P. Yuanyuan Feng, “What Is SSH? How Does SSH Work? - Huawei,” info.support.huawei.com, July 22, 2021. https://info.support.huawei.com/info-finder/encyclopedia/en/SSH.html (accessed Dec. 03, 2026).   
 
-[Nftables]“Nftables - ArchWiki,” wiki.archlinux.org. https://wiki.archlinux.org/title/nftables (accessed Dec. 03, 2026).  
+[9]T. Ylonen and C. Lonvick, “The Secure Shell (SSH) Authentication Protocol,” www.rfc-editor.org, Jan. 2006, doi: 10.17487/RFC4252.  
 
-[RFC 4251]“Hjp: Doc: RFC 4251: The Secure Shell (SSH) Protocol Architecture,” www.hjp.at. https://www.hjp.at/doc/rfc/rfc4251.html (accessed Dec. 03, 2026).
+[10]SQLite, “SQLite Documentation,” Sqlite.org, 2019. https://www.sqlite.org/docs.html (accessed Dec. 03, 2026).  
 
-[SSH Steps]G. P. Yuanyuan Feng, “What Is SSH? How Does SSH Work? - Huawei,” info.support.huawei.com, July 22, 2021. https://info.support.huawei.com/info-finder/encyclopedia/en/SSH.html (accessed Dec. 03, 2026).   
+[11]“Chrony – Introduction,” chrony-project.org. https://chrony-project.org/ (accessed Dec. 03, 2026).  
 
-[Linux Commands]Burr Sutter and Bob Reselman, “Linux Commands Cheat Sheet,” Red Hat Developer, Sept. 06, 2022. https://developers.redhat.com/cheat-sheets/linux-commands-cheat-sheet (accessed Dec. 03, 2026). 
+[12]Burr Sutter and Bob Reselman, “Linux Commands Cheat Sheet,” Red Hat Developer, Sept. 06, 2022. https://developers.redhat.com/cheat-sheets/linux-commands-cheat-sheet (accessed Dec. 03, 2026). 
 
-[nftables commands]“Quick Reference-Nftables in 10 Minutes - Nftables Wiki,” wiki.nftables.org. https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes (accessed Dec. 03, 2026).  
+[13]Streamlit, “Streamlit Docs,” docs.streamlit.io, 2024. https://docs.streamlit.io/ (accessed Dec. 03, 2026).  
 
-[SSH Key Auth]T. Ylonen and C. Lonvick, “The Secure Shell (SSH) Authentication Protocol,” www.rfc-editor.org, Jan. 2006, doi: 10.17487/RFC4252.  
+[14]“Scp(1) - Linux Manual Page,” Man7.org, 2025. https://man7.org/linux/man-pages/man1/scp.1.html (accessed Dec. 03, 2026).  
 
-[SQLite]SQLite, “SQLite Documentation,” Sqlite.org, 2019. https://www.sqlite.org/docs.html (accessed Dec. 03, 2026).  
+[15]Grafana Labs, “Query Metrics With Prometheus,” Grafana Labs. https://grafana.com/docs/grafana-cloud/ai-tools/mcp-servers/oss-mcp/guides/query-metrics-with-prometheus/ (accessed Dec. 03, 2026).  
 
-[Streamlit]Streamlit, “Streamlit Docs,” docs.streamlit.io, 2024. https://docs.streamlit.io/ (accessed Dec. 03, 2026).  
+[16]Grafana Labs, “Introduction,” Grafana documentation. https://grafana.com/docs/grafana/latest/fundamentals/ (accessed Dec. 03, 2026).  
 
-[Prometheus]Grafana Labs, “Query Metrics With Prometheus,” Grafana Labs. https://grafana.com/docs/grafana-cloud/ai-tools/mcp-servers/oss-mcp/guides/query-metrics-with-prometheus/ (accessed Dec. 03, 2026).  
-
-[Grafana]Grafana Labs, “Introduction,” Grafana documentation. https://grafana.com/docs/grafana/latest/fundamentals/ (accessed Dec. 03, 2026).  
-
-[SCP]“Scp(1) - Linux Manual Page,” Man7.org, 2025. https://man7.org/linux/man-pages/man1/scp.1.html (accessed Dec. 03, 2026).  
 
