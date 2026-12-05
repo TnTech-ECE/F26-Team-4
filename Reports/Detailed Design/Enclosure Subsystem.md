@@ -47,7 +47,7 @@ Similarly, for an off the shelf solution, we must ensure the material can withst
 
 Knowing vaguely what thermal and spatial characteristics we need (Until we have actual power components this is still a little vague and almost definitely subject to change once those components are chosen), we can look at what is already available on the market. For around $8.99, an ABS box of 200mm x 120mm x 75 mm (pictured below) can be purchased[^8].
 
-![Craft Box](https://github.com/TnTech-ECE/F26-Team-4/blob/main/Reports/figures/CraftBoxjpg.jpg?raw=true)
+![Craft Box](https://github.com/TnTech-ECE/F26-Team-4/blob/main/Reports/figures/Craft%20Boxjpg.jpg?raw=true)
 
 Being made of ABS, it guarantees adequate thermal resistance to the enclosed parts and it's sufficiently large enough to house all of the components with room to spare. The downsides of this method is the amount of modification needed to get the  airflow, IO, and mounting we need. Other than that it's a readily available source at a decently low cost. making it a good option for this build.
 
