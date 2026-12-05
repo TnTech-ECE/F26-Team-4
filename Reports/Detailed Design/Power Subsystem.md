@@ -435,7 +435,8 @@ The Raspberry Pi continues operating while sufficient backup power is available.
 
 The flowchart provides an overview of the expected power-monitoring process.
 
-**[Add Power Flowchart]**
+<img width="572" height="832" alt="flowchart drawio" src="https://github.com/user-attachments/assets/f00bc008-9884-4f30-a505-90c4f6671fca" />
+
 
 ## 9. Bill of Materials
 
