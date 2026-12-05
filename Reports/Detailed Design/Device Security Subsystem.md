@@ -91,6 +91,99 @@ All of the above softwares are free and open source.
 ## Analysis
 
 ### Security:
+Given that our project aims to be a robust and secure time server, it is essential that measures are taken to ensure that no unauthorized or tampered access is given. However, several considerations must be accounted for:
+- This device inherently cannot be a closed system, as it relies on external inputs and signals.
+- These external inputs may then be part of our threat model.* 
+- When covering our threat model, we do not want to interfere with the proper operation of the device as a whole.
+- Due to our limited computing power, security measures must maintain a lightweight operational cost.
+
+In keeping with these considerations, two programs will be used in complementary fashion. nftables and Fail2Ban to limit access to inputs in the correct locations.
+
+* Notably, this subsystem is not concerned with the validity of the time sources received, but rather the integrity of the device as a whole. 
+
+**nftables**
+nftables is a Linux based packet filtering and classification framework. Through the Linux kernel's Netfilter framework, it allows administrators to control how packets are handled, even before they reach their desired location.  It can filter traffic on both a per-packet an per-flow basis. [Nftables]
+
+The following describes the layout and structure of nftables:
+Table: a container that organizes chains, sets, etc.
+Chain: An ordered set of filtering rules.
+Rule: Determines when particular actions are performed on a packet.
+Hook: Determines where a base chain operates.
+Set: A collection of data including port numbers, IP address, etc.
+Policy: Determines default behavior of a base chain when there is no corresponding rule.
+Counter: records bytes and packets that are assigned to a rule.
+[Nftables Commands]
+
+Due to the nature of the device, our primary hook will be the "Input" for received signals, while the "Output" will be used also.
+
+Additionally, nftables can perform the following functions:
+Connection Tracking: distinguish different forms of traffic, including new, related, established, or invalid traffic.
+Rate Limiting: This restricts the rate at which certain packets are received and handled.  Special care must be taken with this functionality so as to not limit legitimate time source reception.
+Packet Logging: Log information about packets, allowing admins and Fail2Ban to identify malicious actors.
+
+
+**Firewall Policy**
+//This section will be elaborated on further with a table and exact specifications.
+
+In principle, the firewall will default to denying incoming traffic, while only permitting select traffic, such as SSH, NTS, NTP.  Additionally, established traffic, or traffic that is coming from the client and time sources, will also be permitted. 
+
+Installation and Configuration:
+	sudo apt install nftables
+
+**Fail2Ban**
+While nftables is primarily acting as a static firewall, acting in a rigid and predetermined capacity in our implementation, Fail2Ban offers a dynamic complement. It monitors system logs and dynamically restricts access to suspicious or malicious IP addresses. [Fail2Ban]
+
+Fail2Ban operates generally in this process:
+1) Log Generation and collection
+- nftables creates a log of network events, Fail2Ban receives it.
+2) Filter Comparison and Response
+- When a log matches a filter a certain number of times, a predetermined response is taken, which is often a ban
+- This ban is enacted by tracing the log back to the offending IP address, and then dynamically changing the firewall set.
+[Fail2Ban Operation]
+
+For our purposes, this will largely remain unchanged.  However, we will include a duration on these dynamic bans, and a strict set of rules so that legitimate sources are not incorrectly flagged.
+
+The following describes several key components of Fail2Ban:
+Filter: A set of patters used to identify suspicious actors.
+Jail: Connects a filter to a response.
+Backend: Determines how log info is gathered
+Action: The response to a violation
+Ban: the blocking of traffic from offending IP addresses.
+[Fail2Ban Configuration]
+
+
+Installation and Configuration:
+	sudo apt install fail2ban
+//these are general confifurations, we still need to add the exact rules for various signals and such.
+| Parameter | Description | Proposed Value |
+|---|---|---|
+| `maxretry` | Number of detected violations before banning | 3 |
+| `findtime` | Time window in which violations are counted | 600 seconds |
+| `bantime` | Duration of the IP restriction | 36,000 seconds |
+| `backend` | Method of collecting logs | TBD |
+| `banaction` | Mechanism used to restrict traffic | nftables |
+| `ignoreself` | Exempt self from ban | true |
+
+Notably, a sophisticated attacker might potentially cause a system slowdown with an attack that forces Fail2Ban to constantly act.  Thus, it's ability to draw on the CPU will be limited via ... (will add more at the recommendation of our advisor)
+
+https://github.com/fail2ban/fail2ban/blob/master/config/jail.conf  
+
+**nftables and Fail2Ban**
+Together, these two should offer a robust set of security for this project.
+
+Packets will be received and handled by nftables, they will be logged and potentially blocked if malicious. Those logs will then accessed by Fail2Ban, which covers for nftables' weaknesses.
+
+
+
+//It is here that a box diagram will show the cooperation of nftables and Fail2Ban
+
+**Comparison*
+| Method | Pros | Cons |
+|---|---|---|
+| nftables and Fail2Ban | Customizable, dynamic protection, modern infrastructure. | Requires extensive configuration of firewall rules and detection filters. |
+| nftables alone | Minimal additional resource consumption. | No automatic log-based ban. |
+| iptables and Fail2Ban | Mature and widely documented. | Older firewall interface, no longer updated. [Nftables Comparison] |
+--------
 
 
 ### Monitoring:  
@@ -236,6 +329,20 @@ Specific steps for configuration and setup of SSH Key Auth, the SQLite database,
 Mechanical models, electrical schematics, and PCB layouts are not applicable to this subsystem.  
 
 ## References
+
+[Nftables] ArchWiki, “Nftables.” [Online]. Available: https://wiki.archlinux.org/title/nftables
+
+[Nftables Commands] Netfilter Project, “Quick reference—nftables in 10 minutes,” nftables Wiki. [Online]. Available: https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes
+
+[Fail2Ban] Fail2Ban Developers, “Fail2Ban,” GitHub. [Online]. Available: https://github.com/fail2ban/fail2ban
+
+[Fail2Ban Configuration] Fail2Ban Developers, “jail.conf,” GitHub. [Online]. Available: https://github.com/fail2ban/fail2ban/blob/master/config/jail.conf
+
+[Fail2Ban Operation] DigitalOcean, “How Fail2Ban works to protect services on a Linux server.” [Online]. Available: https://www.digitalocean.com/community/tutorials/how-fail2ban-works-to-protect-services-on-a-linux-server
+
+[Fail2Ban Integration] Fail2Ban Developers, “nftables.conf,” GitHub. [Online]. Available: https://github.com/fail2ban/fail2ban/blob/master/config/action.d/nftables.conf
+
+[Nftables Comparison] Netfilter Project, “Main differences with iptables,” nftables Wiki. [Online]. Available: https://wiki.nftables.org/wiki-nftables/index.php/Main_differences_with_iptables
 
 [Chrony]“Chrony – Introduction,” chrony-project.org. https://chrony-project.org/ (accessed Dec. 03, 2026).  
 
