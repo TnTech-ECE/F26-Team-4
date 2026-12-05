@@ -93,7 +93,6 @@ The Power Subsystem shall maintain reliable power to all hardware components dur
 | PS07 | The subsystem shall include protection against electrical faults and abnormal operating conditions. | Electrical protection helps prevent damage to connected hardware and reduces safety risks. | Inspect protection devices and verify their ratings. |
 | PS08 | The subsystem shall operate within the voltage and temperature limits specified by the connected hardware manufacturers. | Operating outside manufacturer specifications can cause unreliable operation or component damage. | Review component datasheets and measure operating voltage and temperature. |
 
-
 ### 2.2. Selected Component Electrical Specifications
 
 #### 2.2.1. Raspberry Pi 3 Model B
@@ -202,17 +201,15 @@ The Raspberry Pi's recommended 2.5 A supply capacity is used as a conservative a
 
 **Raspberry Pi 5.1 V rail:**
 
-\[
-P_{\text{Pi rail}}=VI
-\]
+$$ P_{\text{Pi rail}} = V I $$
 
-\[
-P_{\text{Pi rail}}=(5.1)(2.5)
-\]
+$$
+P_{\text{Pi rail}} = (5.1)(2.5)
+$$
 
-\[
-P_{\text{Pi rail}}=12.75\text{ W}
-\]
+$$
+P_{\text{Pi rail}} = 12.75\ \text{W}
+$$
 
 This is a conservative reserved supply capacity, not a measured continuous consumption value [1], [2].
 
@@ -376,3 +373,22 @@ The DRC-40A combines the AC/DC power supply, battery charging function, and back
 The conceptual power path is:
 
 <img width="392" height="902" alt="powerdiagram drawio" src="https://github.com/user-attachments/assets/1538fadf-40e7-46d0-80d9-b88ed74872d7" />
+
+# 3. Overview of Proposed Solution
+
+The Power Subsystem uses a DC Uninterruptible Power Supply (DC UPS) to provide continuous electrical power to the Network Time Server during interruptions to the external AC supply. The system will use this with an integrated AC-to-DC power supply, a rechargeable backup battery, and voltage regulation circuitry to distribute power to the components.
+
+During operation, the external power source will supply the system while the DC UPS maintains the battery's charge. If the external power source is interrupted, the DC UPS will transfer the system to battery operation. The backup system is designed to support a runtime of one hour.
+
+The Power Subsystem will provide two primary regulated supply levels:
+
+- **5.1 V supply:** Powers the Raspberry Pi 3 Model B through its Micro-USB input. Raspberry Pi recommends a 5.1 V supply with a 2.5 A capacity for the Raspberry Pi 3 Model B [1], [2]. The GNSS Timing HAT will receive power through the Raspberry Pi's 5 V GPIO distribution rail.
+- **3.3 V supply:** Powers the Connor-Winfield OH2095TSE-010.0M oven-controlled crystal oscillator (OCXO). The oscillator requires a regulated 3.3 V supply and can draw up to 1 A during startup and 300 mA during steady-state operation [6].
+
+The Waveshare NEO-M8T GNSS Timing HAT includes voltage regulation for its GNSS receiver and has a specified continuous-current consumption of less than 45 mA at 5 V [3]. The active GNSS antenna will receive power through the HAT's antenna-bias circuitry [4], [5].
+
+The decided-on backup battery is the Power-Sonic PS-1270 F1, a 12 V, 7 Ah sealed lead-acid battery. Its capacity is 84 Wh, which exceeds the calculated battery energy requirement of 27.9 Wh. However, the actual backup runtime must still be verified using the manufacturer's discharge specifications and a timed test with the complete system operating [7], [8], [9].
+
+The system will use commercially available power modules and wiring connections rather than a custom power distribution PCB. This approach is intended to simplify construction, maintenance, and component replacement.
+
+The overall design will prioritize reliable power delivery, automatic backup operation, electrical protection, and safe integration within the system enclosure. Applicable equipment safety requirements will be considered during component selection and implementation [10].
