@@ -203,59 +203,37 @@ The Raspberry Pi's recommended 2.5 A supply capacity is used as a conservative a
 
 $$ P_{\text{Pi rail}} = V I $$
 
-$$
-P_{\text{Pi rail}} = (5.1)(2.5)
-$$
+$$ P_{\text{Pi rail}} = (5.1)(2.5) $$
 
-$$
-P_{\text{Pi rail}} = 12.75\ \text{W}
-$$
+$$ P_{\text{Pi rail}} = 12.75\ \text{W} $$
 
 This is a conservative reserved supply capacity, not a measured continuous consumption value [1], [2].
 
 **OCXO 3.3 V rail during warm-up:**
 
-\[
-P_{\text{OCXO,warm-up}}=(3.3)(1.0)
-\]
+$$ P_{\text{OCXO,warm-up}}=(3.3)(1.0) $$
 
-\[
-P_{\text{OCXO,warm-up}}=3.30\text{ W}
-\]
+$$ P_{\text{OCXO,warm-up}}=3.30\text{ W} $$
 
 **OCXO 3.3 V rail during steady-state operation:**
 
-\[
-P_{\text{OCXO,steady}}=(3.3)(0.30)
-\]
+$$ P_{\text{OCXO,steady}}=(3.3)(0.30) $$
 
-\[
-P_{\text{OCXO,steady}}=0.99\text{ W}
-\]
+$$ P_{\text{OCXO,steady}}=0.99\text{ W} $$
 
 **Total preliminary reserved load during OCXO warm-up:**
 
-\[
-P_{\text{reserved}}=P_{\text{Pi rail}}+P_{\text{OCXO,warm-up}}
-\]
+$$ P_{\text{reserved}}=P_{\text{Pi rail}}+P_{\text{OCXO,warm-up}} $$
 
-\[
-P_{\text{reserved}}=12.75+3.30
-\]
+$$ P_{\text{reserved}}=12.75+3.30 $$
 
-\[
-\boxed{P_{\text{reserved}}=16.05\text{ W}}
-\]
+$$ \boxed{P_{\text{reserved}}=16.05\text{ W}} $$
 
 The steady-state reserved load is:
 
-\[
-P_{\text{steady}}=12.75+0.99
-\]
+$$ P_{\text{steady}}=12.75+0.99 $$
 
-\[
-\boxed{P_{\text{steady}}=13.74\text{ W}}
-\]
+$$ \boxed{P_{\text{steady}}=13.74\text{ W}} $$
 
 These values are preliminary maximum supply allocations. They are not intended to represent actual measured system consumption. The final load profile will be established through measurements with all selected hardware and software operating simultaneously.
 
@@ -277,17 +255,11 @@ For preliminary sizing, the maximum reserved load is assumed to remain constant 
 
 The required energy at the system loads is:
 
-\[
-E_{\text{load}}=P_{\text{reserved}}t
-\]
+$$ E_{\text{load}}=P_{\text{reserved}}t $$
 
-\[
-E_{\text{load}}=(16.05\text{ W})(1\text{ h})
-\]
+$$ E_{\text{load}}=(16.05\text{ W})(1\text{ h}) $$
 
-\[
-\boxed{E_{\text{load}}=16.05\text{ Wh}}
-\]
+$$ \boxed{E_{\text{load}}=16.05\text{ Wh}} $$
 
 The nominal battery capacity must be greater than the energy delivered to the loads because the conversion stages have losses and the battery should not be assumed to deliver its entire nameplate capacity.
 
@@ -306,29 +278,29 @@ These are engineering assumptions for preliminary sizing, not verified specifica
 
 The nominal battery energy requirement is:
 
-\[
+$$ 
 E_{\text{battery}}=
 \frac{P_{\text{reserved}}t}
 {\eta_{\text{DC}}f_{\text{usable}}}
 (1+M)
-\]
+$$
 
 Where:
 
-- \(P_{\text{reserved}}\) is the preliminary reserved load in watts.
-- \(t\) is the required runtime in hours.
-- \(\eta_{\text{DC}}\) is the assumed DC conversion efficiency.
-- \(f_{\text{usable}}\) is the assumed usable fraction of battery capacity.
-- \(M\) is the design margin.
+- $P_{reserved}$ is the preliminary reserved load in watts.
+- $t$ is the required runtime in hours.
+- $\eta_{\mathrm{DC}}$ is the assumed DC conversion efficiency.
+- $f_{\mathrm{usable}}$ is the assumed usable fraction of battery capacity.
+- $M$ is the design margin.
 
 Substituting:
 
-\[
+$$
 \begin{aligned}
 E_{\text{battery}} &= \frac{16.05(1)}{0.90(0.80)}(1.25) \\
 &= \boxed{27.9\text{ Wh}}
 \end{aligned}
-\]
+$$
 
 Therefore, the preliminary battery energy target is **at least 30 Wh of nominal battery capacity**.
 
@@ -338,27 +310,19 @@ The battery's available capacity depends on discharge current and cutoff voltage
 
 The approximate battery current required during backup can be estimated using:
 
-\[
-I_{\text{battery}}=\frac{P_{\text{battery}}}{V_{\text{battery}}}
-\]
+$$ I_{\text{battery}}=\frac{P_{\text{battery}}}{V_{\text{battery}}} $$
 
 Assuming 90% DC conversion efficiency:
 
-\[
-P_{\text{battery}}=\frac{16.05}{0.90}=17.83\text{ W}
-\]
+$$ P_{\text{battery}}=\frac{16.05}{0.90}=17.83\text{ W} $$
 
 At a nominal battery voltage of 12 V:
 
-\[
-I_{\text{battery}}=\frac{17.83}{12}=1.49\text{ A}
-\]
+$$ I_{\text{battery}}=\frac{17.83}{12}=1.49\text{ A} $$
 
 At the DRC-40A's nominal 10 V cutoff:
 
-\[
-I_{\text{battery}}=\frac{17.83}{10}=1.78\text{ A}
-\]
+$$ I_{\text{battery}}=\frac{17.83}{10}=1.78\text{ A} $$
 
 These values are preliminary estimates. The actual battery current will change as the battery voltage decreases and the system load changes.
 
@@ -392,3 +356,51 @@ The decided-on backup battery is the Power-Sonic PS-1270 F1, a 12 V, 7 Ah sealed
 The system will use commercially available power modules and wiring connections rather than a custom power distribution PCB. This approach is intended to simplify construction, maintenance, and component replacement.
 
 The overall design will prioritize reliable power delivery, automatic backup operation, electrical protection, and safe integration within the system enclosure. Applicable equipment safety requirements will be considered during component selection and implementation [10].
+
+## 4. Interface with Other Subsystems
+
+The Power Subsystem provides the electrical power required by the Processor, Clock Synchronization, and Holdover Subsystems. It must maintain the required supply voltages and current capacity during both normal operation and battery backup operation.
+
+### 4.1. Processor Subsystem Interface
+
+The Processor Subsystem uses a Raspberry Pi 3 Model B as the primary hardware. The Power Subsystem will provide a regulated 5.1 V supply through the Raspberry Pi's Micro-USB power input. Raspberry Pi recommends a 2.5 A power supply capacity for the Raspberry Pi 3 Model B [1], [2].
+
+The Raspberry Pi distributes power to the connected GNSS Timing HAT through its 40-pin GPIO. The power supply must therefore account for the processor's operating requirements and the additional current drawn by connected components.
+
+### 4.2. Clock Synchronization Subsystem Interface
+
+The Clock Synchronization Subsystem uses a Waveshare NEO-M8T GNSS Timing HAT to receive satellite timing information. The HAT connects to the Raspberry Pi's 40-pin GPIO header and receives power from its 5 V rail [3], [4].
+
+The HAT includes an onboard voltage regulator for the GNSS receiver and has a specified continuous-mode current consumption of less than 45 mA at 5 V [3]. The active GNSS antenna receives operating power through the HAT's antenna-bias circuit [3], [4], [5].
+
+The Clock Synchronization Subsystem also interfaces with the Connor-Winfield OH2095TSE-010.0M OCXO. The oscillator requires a dedicated regulated 3.3 V supply, with a maximum startup current of 1 A and a steady-state current of up to 300 mA [6].
+
+The OCXO produces a 10 MHz CMOS timing output. This output cannot connect directly to the NEO-M8T's EXTINT input because the input has a lower maximum frequency limit. Any required signal-conditioning or frequency-division circuitry must therefore be determined before connecting the OCXO to the GNSS timing hardware.
+
+## 4.3. Holdover Subsystem Interface
+
+The Holdover Subsystem depends on the continuous operation of the OCXO to maintain a stable timing reference when GNSS reception is unavailable.
+
+The Power Subsystem will maintain the OCXO's regulated 3.3 V supply during normal operation and throughout the required one-hour battery backup period. The backup battery and DC UPS must therefore support the OCXO's startup and steady-state power requirements in addition to the Raspberry Pi and GNSS HAT loads [6].
+
+The selected backup battery is the Power-Sonic PS-1270 F1, a 12 V, 7 Ah sealed lead-acid battery with a nominal capacity of 84 Wh. This exceeds the preliminary calculated battery energy requirement of 27.9 Wh. However, the nominal capacity alone does not establish that the battery will meet the one-hour runtime requirement. Actual runtime must still be verified using the manufacturer's discharge specifications, the UPS cutoff voltage, and a timed test with the complete system operating [7], [8], [9].
+
+## 4.4. External Power and Backup Interface
+
+The Power Subsystem receives external AC power through the integrated AC-to-DC power supply in the MEAN WELL DRC-40A DC UPS module. The DC UPS manages battery charging and provides automatic transfer to battery operation when external power is lost [7].
+
+The DC UPS output will supply the voltage regulation and distribution circuitry required by the Processor, Clock Synchronization, and Holdover Subsystems. The backup system must maintain the required output voltages and current capacity during the transition between external power and battery operation.
+
+## 4.5. Interface Verification
+
+The following electrical interfaces will be verified during system integration:
+
+- Raspberry Pi supply voltage and current capacity.
+- GNSS Timing HAT supply voltage and current consumption.
+- Active antenna operating voltage and antenna-bias current.
+- OCXO supply voltage, startup current, and steady-state current.
+- OCXO timing output compatibility with the receiving interface.
+- DC UPS automatic transfer operation and output stability.
+- Battery runtime under the maximum expected system load.
+
+These tests will confirm that the Power Subsystem can supply the required electrical power without interrupting the operation of the other subsystems.
