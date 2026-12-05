@@ -90,6 +90,8 @@ All of the above softwares are free and open source.
 
 ## Analysis
 
+### Security:
+
 
 ### Monitoring:  
 For all systems like this administrators need to be able to see what is happening at any given time. However, this needs to be handled in a way that ensures the security of the device and also does not inhibit general functionality.   
