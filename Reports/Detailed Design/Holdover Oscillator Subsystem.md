@@ -67,6 +67,7 @@ Hardware Block Diagram:
 ### Determining Holdover Performance (HOS1)
 
 Using the approximation[^9]:
+
 $$
 T(t)=\frac{1}{2}At^2+E_tt+ε(t)
 $$
